@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabaseServer'
 import { checkRateLimit, getIdentifier } from '@/lib/ratelimit'
 import { parseSurvey } from '@/lib/gameSurvey'
+import { optionalGameUserId } from '@/lib/gameAuth'
 
 /**
  * POST /api/game/survey — one answer set from the game over survey (SURVEY-01).
@@ -39,11 +40,6 @@ function fail(status: number, error: string, extra: Record<string, unknown> = {}
   return NextResponse.json({ ok: false, error, ...extra }, { status, headers: NO_STORE })
 }
 
-function bearerToken(request: NextRequest): string | null {
-  const match = /^Bearer\s+(.+)$/i.exec((request.headers.get('authorization') || '').trim())
-  return match ? match[1].trim() : null
-}
-
 export async function POST(request: NextRequest) {
   const ipLimit = checkRateLimit(`survey-ip:${getIdentifier(request)}`, PER_IP.max, PER_IP.windowMs)
   if (!ipLimit.allowed) return fail(429, 'rate_limited', { retry_after: ipLimit.retryAfter })
@@ -72,12 +68,7 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = createServerClient()
 
-    let userId: string | null = null
-    const token = bearerToken(request)
-    if (token) {
-      const { data, error } = await supabase.auth.getUser(token)
-      if (!error && data?.user) userId = data.user.id
-    }
+    const userId = await optionalGameUserId(request, supabase)
     if (userId) {
       const limit = checkRateLimit(`survey-user:${userId}`, PER_USER.max, PER_USER.windowMs)
       if (!limit.allowed) return fail(429, 'rate_limited', { retry_after: limit.retryAfter })
