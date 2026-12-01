@@ -399,7 +399,7 @@ Authorization: Bearer <access_token>      (optional)
   "note": "Turret stopped firing after docking",
   "submitted_at": "2026-12-01T00:30:00Z",
   "install_id": "<uuid or null>",
-  "game_version": "0.0016", "build": 16, "profile": "playtest", "platform": "Windows-AMD64",
+  "game_version": "0.0016", "build": "checkout", "profile": "playtest", "platform": "Windows-AMD64",
   "mode": "survival",
   "state": { "wave": 7, "...": "any JSON object" },
   "error": { "error": "KeyError", "message": "...", "where": "etu/...:12 fn",
@@ -410,6 +410,7 @@ Authorization: Bearer <access_token>      (optional)
 
 | Field | Rule |
 |---|---|
+| `build` | the game's `ETU_SHIP_BUILD_ID`: a string (`"checkout"`, a commit hash) up to 64 characters of `A-Z a-z 0-9 _ . : + -`, or an integer; anything else is stored as `null` |
 | `report_id` | UUID; a retry with the same id is `200` with `duplicate: true` and changes nothing |
 | `kind` | `problem` needs a `note`; `crash` / `native_crash` need an `error` object |
 | `note` | ≤ 500 characters |

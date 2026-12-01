@@ -36,7 +36,7 @@ export interface GameReport {
   console_tail: string[]
   mode: string | null
   game_version: string | null
-  build: number | null
+  build: string | null
   profile: string | null
   platform: string | null
   submitted_at: string | null
@@ -95,8 +95,13 @@ const text = (v: unknown, limit: number): string | null => {
 const token = (v: unknown): string | null =>
   typeof v === 'string' && TOKEN.test(v.trim()) ? v.trim() : null
 
-const whole = (v: unknown): number | null =>
-  typeof v === 'number' && Number.isInteger(v) ? Math.max(0, Math.min(v, INT_MAX)) : null
+/** ETU_SHIP_BUILD_ID: a string ("checkout", a commit hash) or an older numeric build. */
+const buildId = (v: unknown): string | null => {
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= INT_MAX) return String(v)
+  if (typeof v !== 'string') return null
+  const s = v.trim().slice(0, 64)
+  return /^[A-Za-z0-9_.:+\-]{1,64}$/.test(s) ? s : null
+}
 
 const lines = (v: unknown, count: number, limit: number): string[] =>
   Array.isArray(v)
@@ -162,7 +167,7 @@ export function parseReport(body: unknown, now = Date.now()): ReportParse {
       console_tail: lines(body.console_tail, REPORT_LIMITS.consoleLines, REPORT_LIMITS.consoleLine),
       mode: token(body.mode),
       game_version: version || null,
-      build: whole(body.build),
+      build: buildId(body.build),
       profile: token(body.profile),
       platform: token(body.platform),
       submitted_at: timestamp(body.submitted_at, now),
