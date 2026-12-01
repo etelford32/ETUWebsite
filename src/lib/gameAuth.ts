@@ -172,3 +172,20 @@ export async function resolveGameCaller(
     },
   }
 }
+
+/**
+ * The account behind an optional bearer token, for game routes that also
+ * take anonymous posts (survey, reports). A missing, expired or invalid
+ * token gives null, never an error: the game drops a request on any 4xx
+ * but 429, and answers waiting in its offline queue must not be lost
+ * because the session that queued them has expired.
+ */
+export async function optionalGameUserId(
+  request: NextRequest,
+  supabase: ReturnType<typeof createServerClient>
+): Promise<string | null> {
+  const token = bearerToken(request)
+  if (!token) return null
+  const { data, error } = await supabase.auth.getUser(token)
+  return !error && data?.user ? data.user.id : null
+}

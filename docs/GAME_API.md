@@ -321,3 +321,117 @@ to the website with Steam, or they linked Steam on their profile.
 
 Website setup for this feature (database migration, repository sync, limits) is
 in `docs/AUDIO_LIBRARY.md`.
+
+## 9. Game over survey — `POST /api/game/survey`
+
+SURVEY-01. The game over screen asks three optional, click-only questions and
+posts the answers here. The game-side spec is
+`docs/architecture/SURVEY_01_THE_GAME_OVER_SURVEY.md` in the game repo.
+
+```
+POST /api/game/survey
+Content-Type: application/json
+Authorization: Bearer <access_token>      (optional)
+
+{
+  "schema": 1,
+  "response_id": "44b6a9ee-dfd3-4f41-9ca4-a667bdeaae13",
+  "answers": {"rating": "4", "difficulty": "just_right", "play_again": "yes"},
+  "submitted_at": "2026-11-30T22:58:49Z",
+  "run_id": "a5a58ab8-7c78-43fa-b03d-284c24ececeb",
+  "mode": "survival",
+  "score": 48250,
+  "game_version": "0.0016",
+  "build": 16,
+  "profile": "playtest",
+  "platform": "Windows-AMD64"
+}
+```
+
+| Key | Values |
+|---|---|
+| `rating` | `"1"` … `"5"` |
+| `difficulty` | `too_easy`, `just_right`, `too_hard` |
+| `play_again` | `yes`, `maybe`, `no` |
+
+- `answers` holds one to three of these keys, and nothing else.
+- `run_id`, `mode`, `score` may be `null`. Malformed metadata (`mode`,
+  `platform`, a `submitted_at` more than a week off the server clock, ...)
+  is stored as `null`; it never refuses the answers.
+- Anonymous posts are allowed. With a bearer token the row gets that
+  account's `user_id`. **A token that no longer checks out is not a 401**:
+  the response is stored without a user, so answers waiting in the game's
+  offline queue aren't lost when the session has expired.
+- The game resends the full answer set under the same `response_id` when the
+  player changes an answer. The row with the newest `submitted_at` wins; an
+  older copy arriving later (from the queue) changes nothing. Once a row has a
+  `user_id`, an anonymous resend keeps it.
+
+Answers: `200 {"ok": true}` (also for a stale resend). Errors:
+`400 bad_request` (not JSON, `schema` ≠ 1, bad `response_id`) and
+`400 bad_answers` (unknown key, bad value, no answers): the game drops these.
+`413 too_large` (body over 4 KB): dropped. `429 rate_limited` with
+`retry_after` (60 posts per 10 minutes per client, and per account): the game
+retries. `500 server_error`: the game retries.
+
+Storage: `public.game_survey_responses`, written only through
+`upsert_game_survey_response()` with the service role; no RLS policies, so
+nothing reads it from the browser. `public.game_survey_summary` totals the
+answers per `game_version` / `build`. Migration:
+`supabase/migrations/20261201_survey01_game_survey_responses.sql`.
+
+## 10. Bug and crash reports — `POST /api/game/report`
+
+REPORT-01. F1 in the game sends a bug report: the player's one-line note,
+the game state, build, platform and the console tail. The same route takes
+crash digests (`src/etu/telemetry/crash_digest.py` output, as-is), although
+crashes also still go to `ingest_game_events` as analytics events.
+
+```
+POST /api/game/report
+Content-Type: application/json
+Authorization: Bearer <access_token>      (optional)
+
+{
+  "schema": 1,
+  "report_id": "<uuid made by the game>",
+  "kind": "problem",                       // or "crash", "native_crash"
+  "note": "Turret stopped firing after docking",
+  "submitted_at": "2026-12-01T00:30:00Z",
+  "install_id": "<uuid or null>",
+  "game_version": "0.0016", "build": 16, "profile": "playtest", "platform": "Windows-AMD64",
+  "mode": "survival",
+  "state": { "wave": 7, "...": "any JSON object" },
+  "error": { "error": "KeyError", "message": "...", "where": "etu/...:12 fn",
+             "frames": ["etu/...:12 fn"], "fingerprint": "3f2a9c0d1b7e", "cause": null },
+  "console_tail": ["last lines of the console"]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `report_id` | UUID; a retry with the same id is `200` with `duplicate: true` and changes nothing |
+| `kind` | `problem` needs a `note`; `crash` / `native_crash` need an `error` object |
+| `note` | ≤ 500 characters |
+| `error.message` | ≤ 600; `error.frames` the last 16, each ≤ 300 |
+| `console_tail` | the last 60 lines, each ≤ 300 |
+| `state` | a JSON object ≤ 4 KB, else stored as `{"dropped": "state_too_large"}` |
+| whole body | ≤ 16 KB |
+
+The server scrubs `note`, the error fields, `console_tail` and every string in
+`state` again: e-mail addresses, Steam IDs, IPv4 addresses and home
+directories are replaced, and absolute paths are cut to `etu/...` (or
+`<lib>/<file>`). Bad metadata is stored as `null`, as for the survey.
+
+Sign-in works as for the survey: anonymous is fine, and an expired token
+stores the report without a user rather than returning 401.
+
+Answers: `200 {"ok": true, "report_id", "duplicate"}`. Errors: `400
+bad_request` (drop), `413 too_large` (drop), `429 rate_limited` with
+`retry_after` (10 reports per 10 minutes per client and per account; retry
+later), `500 server_error` (retry).
+
+Storage: `public.game_reports` (service role only). Staff read them at
+**/admin/game-reports**: bug reports with status and staff notes, crashes
+grouped by fingerprint, and the survey totals per build. Migration:
+`supabase/migrations/20261201_report01_game_reports.sql`.

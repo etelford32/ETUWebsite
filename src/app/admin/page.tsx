@@ -285,6 +285,12 @@ export default function AdminDashboard() {
               Feedback Management
             </Link>
             <Link
+              href="/admin/game-reports"
+              className="px-4 py-2 bg-red-600/30 hover:bg-red-600/50 border border-red-500/30 text-red-300 rounded-lg transition-colors whitespace-nowrap"
+            >
+              🐞 Game Reports
+            </Link>
+            <Link
               href="/admin/content"
               className="px-4 py-2 bg-pink-600/30 hover:bg-pink-600/50 border border-pink-500/30 text-pink-300 rounded-lg transition-colors whitespace-nowrap"
             >
