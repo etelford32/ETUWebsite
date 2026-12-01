@@ -27,7 +27,7 @@ interface GameReport {
   console_tail: string[]
   mode: string | null
   game_version: string | null
-  build: number | null
+  build: string | null
   profile: string | null
   platform: string | null
   submitted_at: string | null
@@ -77,7 +77,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '—')
-const build = (r: { game_version: string | null; build: number | null }) =>
+const build = (r: { game_version: string | null; build: number | string | null }) =>
   r.game_version ? `${r.game_version}${r.build != null ? ` (${r.build})` : ''}` : '—'
 const pct = (n: number, d: number) => (d > 0 ? `${Math.round((100 * n) / d)}%` : '—')
 
