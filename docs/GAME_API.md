@@ -364,7 +364,8 @@ Authorization: Bearer <access_token>      (optional)
   offline queue aren't lost when the session has expired.
 - The game resends the full answer set under the same `response_id` when the
   player changes an answer. The row with the newest `submitted_at` wins; an
-  older copy arriving later (from the queue) changes nothing. Once a row has a
+  older copy arriving later (from the queue) changes nothing. An undated or
+  out-of-window submission can create a row, but cannot replace dated answers. Once a row has a
   `user_id`, an anonymous resend keeps it.
 
 Answers: `200 {"ok": true}` (also for a stale resend). Errors:
