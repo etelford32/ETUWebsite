@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     if (kind && KINDS.includes(kind)) query = query.eq('kind', kind)
     if (status && STATUSES.includes(status)) query = query.eq('status', status)
 
-    const [reportsRes, crashesRes, surveyRes] = await Promise.all([
+    const [reportsRes, crashesRes, surveyRes, analyticsRes] = await Promise.all([
       query,
       (supabase.from('game_reports') as any)
         .select('report_id, fingerprint, error, where, install_id, game_version, build, received_at')
@@ -69,6 +69,10 @@ export async function GET(request: NextRequest) {
       (supabase.from('game_survey_summary') as any)
         .select('*')
         .order('last_received_at', { ascending: false }),
+      (supabase.from('game_crash_report') as any)
+        .select('fingerprint, error, where, events, installs, versions, last_seen')
+        .order('last_seen', { ascending: false })
+        .limit(200),
     ])
     const queryError = reportsRes.error || crashesRes.error || surveyRes.error
     if (queryError) {
@@ -108,6 +112,7 @@ export async function GET(request: NextRequest) {
       {
         reports: reportsRes.data || [],
         crash_groups: crashGroups,
+        analytics_crashes: analyticsRes.error ? null : analyticsRes.data || [],
         survey: surveyRes.data || [],
       },
       { headers: { 'Cache-Control': 'no-store' } }
