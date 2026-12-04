@@ -70,7 +70,11 @@ export async function GET(request: NextRequest) {
         .select('*')
         .order('last_received_at', { ascending: false }),
     ])
-    if (reportsRes.error) return NextResponse.json({ error: reportsRes.error.message }, { status: 500 })
+    const queryError = reportsRes.error || crashesRes.error || surveyRes.error
+    if (queryError) {
+      console.error('Admin game reports query failed:', queryError.code)
+      return NextResponse.json({ error: 'Could not load game reports' }, { status: 500 })
+    }
 
     const groups = new Map<string, CrashGroup & { _installs: Set<string>; _builds: Set<string> }>()
     for (const row of crashesRes.data || []) {
@@ -104,7 +108,7 @@ export async function GET(request: NextRequest) {
       {
         reports: reportsRes.data || [],
         crash_groups: crashGroups,
-        survey: surveyRes.error ? [] : surveyRes.data || [],
+        survey: surveyRes.data || [],
       },
       { headers: { 'Cache-Control': 'no-store' } }
     )

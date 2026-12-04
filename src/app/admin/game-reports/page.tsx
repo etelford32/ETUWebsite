@@ -148,6 +148,8 @@ export default function AdminGameReportsPage() {
     }
   }
 
+  const ready = !loading && !error
+
   const problems = useMemo(
     () => reports.filter(r => r.kind === 'problem' && (statusFilter === 'all' || r.status === statusFilter)),
     [reports, statusFilter]
@@ -207,15 +209,15 @@ export default function AdminGameReportsPage() {
           </button>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 mb-6">
+        {ready && <div className="flex gap-3 overflow-x-auto pb-2 mb-6">
           {tabButton('problems', 'Bug reports', reports.filter(r => r.kind === 'problem').length)}
           {tabButton('crashes', 'Crashes', groups.length)}
           {tabButton('survey', 'Survey', surveyTotals.responses)}
-        </div>
+        </div>}
 
-        {error && <div className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300">{error}</div>}
+        {error && <div role="alert" className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300">{error}</div>}
 
-        {tab === 'problems' && (
+        {ready && tab === 'problems' && (
           <section>
             <div className="mb-4">
               <select
@@ -232,7 +234,7 @@ export default function AdminGameReportsPage() {
               </select>
             </div>
             {problems.length === 0 ? (
-              <p className="text-slate-500">{loading ? 'Loading…' : 'No bug reports yet.'}</p>
+              <p className="text-slate-500">No bug reports yet.</p>
             ) : (
               <ul className="space-y-2">
                 {problems.map(r => (
@@ -256,11 +258,11 @@ export default function AdminGameReportsPage() {
           </section>
         )}
 
-        {tab === 'crashes' && (
+        {ready && tab === 'crashes' && (
           <section className="overflow-x-auto">
             {groups.length === 0 ? (
               <p className="text-slate-500">
-                {loading ? 'Loading…' : 'No crash reports through this route yet. Crashes the game sends as analytics events are in game_events (tools/crash_report.py in the game repo).'}
+                No crash reports through this route yet. Crashes the game sends as analytics events are in game_events (tools/crash_report.py in the game repo).
               </p>
             ) : (
               <table className="w-full text-sm">
@@ -295,7 +297,7 @@ export default function AdminGameReportsPage() {
           </section>
         )}
 
-        {tab === 'survey' && (
+        {ready && tab === 'survey' && (
           <section>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               {[
@@ -341,7 +343,7 @@ export default function AdminGameReportsPage() {
                   ))}
                 </tbody>
               </table>
-              {survey.length === 0 && !loading && <p className="text-slate-500 mt-4">No survey answers yet.</p>}
+              {survey.length === 0 && <p className="text-slate-500 mt-4">No survey answers yet.</p>}
             </div>
           </section>
         )}
