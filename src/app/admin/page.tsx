@@ -291,6 +291,12 @@ export default function AdminDashboard() {
               🐞 Game Reports
             </Link>
             <Link
+              href="/admin/game-analytics"
+              className="px-4 py-2 bg-violet-600/30 hover:bg-violet-600/50 border border-violet-500/30 text-violet-300 rounded-lg transition-colors whitespace-nowrap"
+            >
+              🎮 Game Analytics
+            </Link>
+            <Link
               href="/admin/content"
               className="px-4 py-2 bg-pink-600/30 hover:bg-pink-600/50 border border-pink-500/30 text-pink-300 rounded-lg transition-colors whitespace-nowrap"
             >
