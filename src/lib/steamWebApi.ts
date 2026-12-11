@@ -15,15 +15,28 @@ export const STEAM_WEBAPI_TICKET_IDENTITY = 'etu-account'
 /** Explore the Universe 2175. Overridable for a playtest/demo App ID. */
 export const DEFAULT_STEAM_APP_ID = '4094340'
 
+/**
+ * Explore the Universe 2175 Demo, the app the playtest build ships under
+ * (game repo: src/etu/steam/apps.py, DEMO_APP_ID). A ticket from the demo
+ * is issued for this App ID and only verifies against it.
+ */
+export const DEFAULT_STEAM_DEMO_APP_ID = '4337280'
+
 export interface SteamConfig {
   publisherKey: string
+  /** The full game: ownership checks and leaderboards. */
   appId: string
+  /** Other apps whose tickets sign a player in (the demo). */
+  ticketAppIds: string[]
 }
 
 export function getSteamConfig(): SteamConfig | null {
   const publisherKey = process.env.STEAM_PUBLISHER_KEY
   if (!publisherKey) return null
-  return { publisherKey, appId: process.env.STEAM_APP_ID || DEFAULT_STEAM_APP_ID }
+  const appId = process.env.STEAM_APP_ID || DEFAULT_STEAM_APP_ID
+  const demoAppId = process.env.STEAM_DEMO_APP_ID ?? DEFAULT_STEAM_DEMO_APP_ID
+  const ticketAppIds = demoAppId && demoAppId !== appId ? [demoAppId] : []
+  return { publisherKey, appId, ticketAppIds }
 }
 
 export interface SteamTicketIdentity {
@@ -86,14 +99,39 @@ async function partnerGet(path: string, params: Record<string, string>): Promise
 /**
  * ISteamUserAuth/AuthenticateUserTicket: verify a ticket the game obtained
  * from GetAuthTicketForWebApi(STEAM_WEBAPI_TICKET_IDENTITY).
+ *
+ * A ticket verifies only against the App ID that issued it, and the game
+ * runs as either the full game or the demo. The full game is tried first;
+ * a ticket it rejects is tried against each of `config.ticketAppIds`.
  */
 export async function authenticateUserTicket(
   config: SteamConfig,
   ticketHex: string
 ): Promise<SteamTicketIdentity> {
+  const appIds = [config.appId, ...(config.ticketAppIds ?? [])]
+  let rejected: SteamApiError | null = null
+  for (const appId of appIds) {
+    try {
+      return await authenticateForApp(config, appId, ticketHex)
+    } catch (err) {
+      if (err instanceof SteamApiError && err.kind === 'invalid_ticket') {
+        rejected = rejected ?? err
+        continue
+      }
+      throw err
+    }
+  }
+  throw rejected ?? new SteamApiError('invalid_ticket', 'Steam rejected the ticket')
+}
+
+async function authenticateForApp(
+  config: SteamConfig,
+  appId: string,
+  ticketHex: string
+): Promise<SteamTicketIdentity> {
   const body = await partnerGet('/ISteamUserAuth/AuthenticateUserTicket/v1/', {
     key: config.publisherKey,
-    appid: config.appId,
+    appid: appId,
     ticket: ticketHex,
     identity: STEAM_WEBAPI_TICKET_IDENTITY,
   })
