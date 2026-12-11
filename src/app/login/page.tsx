@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import Header from '@/components/Header'
@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { DEMO_DATE_LABEL, DEMO_PATH } from '@/lib/campaign'
 import { useDemoLive } from '@/lib/useDemoLive'
 import Image from 'next/image'
+import { trackSignupStep, signupErrorReason } from '@/lib/analytics'
 
 // ─── Forgot Username Modal ────────────────────────────────────────────────────
 
@@ -119,6 +120,25 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [showForgotUsername, setShowForgotUsername] = useState(false)
+  // Sign-up funnel: each step is reported once per visit to this page.
+  const signupViewSent = useRef(false)
+  const signupStartSent = useRef(false)
+  const signupVia = useRef<'link' | 'tab'>('link')
+
+  useEffect(() => {
+    if (mode !== 'signup' || signupViewSent.current) return
+    signupViewSent.current = true
+    trackSignupStep('signup_view', {
+      via: signupVia.current,
+      intent: isAlphaRedirect ? 'alpha' : isDemoRedirect ? 'demo' : 'account',
+    })
+  }, [mode, isAlphaRedirect, isDemoRedirect])
+
+  function onFormFocus() {
+    if (mode !== 'signup' || signupStartSent.current) return
+    signupStartSent.current = true
+    trackSignupStep('signup_form_start')
+  }
 
   useEffect(() => {
     const redirect = searchParams?.get('redirect') || '/dashboard'
@@ -182,6 +202,7 @@ function LoginForm() {
 
     try {
       if (mode === 'signup') {
+        trackSignupStep('signup_submit', { method: 'email' })
         if (password !== confirmPassword) throw new Error('Passwords do not match')
 
         const res = await fetch('/api/auth/signup', {
@@ -197,6 +218,7 @@ function LoginForm() {
 
         const data = await res.json()
         if (!res.ok) throw new Error(data.error || 'Failed to create account')
+        trackSignupStep('signup_complete', { method: 'email' })
 
         setMessage({
           type: 'success',
@@ -221,6 +243,9 @@ function LoginForm() {
         setTimeout(() => router.push(redirectTo), 1000)
       }
     } catch (error: any) {
+      if (mode === 'signup') {
+        trackSignupStep('signup_error', { method: 'email', reason: signupErrorReason(error?.message) })
+      }
       setMessage({ type: 'error', text: error.message || 'An error occurred' })
     } finally {
       setLoading(false)
@@ -235,6 +260,7 @@ function LoginForm() {
 
     setLoading(true)
     setMessage(null)
+    trackSignupStep('auth_provider_click', { provider: 'magic_link', mode })
 
     try {
       const res = await fetch('/api/auth/magic-link', {
@@ -255,6 +281,7 @@ function LoginForm() {
   }
 
   function handleOAuth(provider: 'google' | 'apple') {
+    trackSignupStep('auth_provider_click', { provider, mode })
     if (provider === 'google') {
       window.location.href = `/api/auth/google?redirect=${encodeURIComponent(redirectTo)}`
       return
@@ -350,7 +377,11 @@ function LoginForm() {
               {(['login', 'signup'] as const).map((m) => (
                 <button
                   key={m}
-                  onClick={() => { setMode(m); setMessage(null) }}
+                  onClick={() => {
+                    if (m === 'signup') signupVia.current = 'tab'
+                    setMode(m)
+                    setMessage(null)
+                  }}
                   className={`py-2 rounded-lg font-medium transition-all capitalize ${
                     mode === m
                       ? 'bg-indigo-600 text-white shadow-lg'
@@ -382,7 +413,7 @@ function LoginForm() {
             </AnimatePresence>
 
             {/* Form */}
-            <form onSubmit={handleEmailAuth} className="space-y-4">
+            <form onSubmit={handleEmailAuth} onFocusCapture={onFormFocus} className="space-y-4">
               {/* Email or username */}
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -511,6 +542,7 @@ function LoginForm() {
               {/* Steam */}
               <a
                 href={`/api/steam/auth?redirect=${encodeURIComponent(redirectTo)}`}
+                onClick={() => trackSignupStep('auth_provider_click', { provider: 'steam', mode })}
                 className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-[#1b2838] hover:bg-[#2a475e] rounded-lg transition font-medium"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

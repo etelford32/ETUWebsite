@@ -1,38 +1,67 @@
 /**
- * ⚠️ MIGRATION IN PROGRESS: Analytics must use server-side API
+ * Client-side analytics. Everything posts to the /api/analytics/* routes,
+ * which write user_sessions + analytics_events with the service role.
  *
- * This file has been updated to prevent client-side Supabase usage.
- * All analytics tracking now uses server-side API routes for security.
- *
- * IMPLEMENTATION PLAN:
- * ====================
- *
- * Create these API routes for analytics:
- * - POST /api/analytics/session - Initialize user session
- * - POST /api/analytics/pageview - Track page views
- * - POST /api/analytics/event - Track custom events
- * - POST /api/analytics/end-session - End user session
- *
- * Current Status: Stub implementations that safely do nothing
- * TODO: Implement the API routes above and update these functions
+ * Sessions follow GA4's definition: a session ends after 30 minutes without
+ * activity, so a tab left open overnight starts a new session (with a fresh
+ * landing page) when the visitor comes back, instead of inflating one visit.
  */
 
 import { GA4_MIRRORED_EVENTS, sendGtagEvent } from '@/lib/gtag'
 
-// Generate a unique session ID
+const SESSION_KEY = 'analytics_session_id'
+const LAST_ACTIVITY_KEY = 'analytics_last_activity'
+/** GA4's default session timeout. */
+export const SESSION_TIMEOUT_MS = 30 * 60 * 1000
+
+function newSessionId(): string {
+  return `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
+}
+
+// Current session ID (created on first use).
 function getSessionId(): string {
   if (typeof window === 'undefined') return ''
-
-  let sessionId = sessionStorage.getItem('analytics_session_id')
-  if (!sessionId) {
-    sessionId = `session_${Date.now()}_${Math.random().toString(36).substring(7)}`
-    sessionStorage.setItem('analytics_session_id', sessionId)
+  try {
+    let sessionId = sessionStorage.getItem(SESSION_KEY)
+    if (!sessionId) {
+      sessionId = newSessionId()
+      sessionStorage.setItem(SESSION_KEY, sessionId)
+    }
+    return sessionId
+  } catch {
+    return (memorySessionId ||= newSessionId())
   }
-  return sessionId
+}
+let memorySessionId = ''
+
+/**
+ * Record activity on the session. If the visitor has been inactive for longer
+ * than SESSION_TIMEOUT_MS, rotate to a new session and return true so the
+ * caller can initialize it.
+ */
+export function touchSession(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const now = Date.now()
+    const last = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY) || 0)
+    sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now))
+    if (last && now - last > SESSION_TIMEOUT_MS && sessionStorage.getItem(SESSION_KEY)) {
+      sessionStorage.setItem(SESSION_KEY, newSessionId())
+      return true
+    }
+  } catch {
+    // Storage blocked: one session per page load.
+  }
+  return false
+}
+
+/** Exposed so engagement events can carry the session they belong to. */
+export function currentSessionId(): string {
+  return getSessionId()
 }
 
 // Persistent per-browser ID, so unique visitors can be counted across sessions.
-function getVisitorId(): string | null {
+export function getVisitorId(): string | null {
   if (typeof window === 'undefined') return null
   try {
     let visitorId = localStorage.getItem('analytics_visitor_id')
@@ -87,7 +116,7 @@ function getBrowserInfo(): { browser: string; os: string } {
 }
 
 // Parse UTM parameters
-function getUTMParams(): { source?: string; medium?: string; campaign?: string } {
+function getUTMParams(): { source?: string; medium?: string; campaign?: string; content?: string; term?: string } {
   if (typeof window === 'undefined') return {}
 
   const params = new URLSearchParams(window.location.search)
@@ -95,17 +124,32 @@ function getUTMParams(): { source?: string; medium?: string; campaign?: string }
     source: params.get('utm_source') || undefined,
     medium: params.get('utm_medium') || undefined,
     campaign: params.get('utm_campaign') || undefined,
+    content: params.get('utm_content') || undefined,
+    term: params.get('utm_term') || undefined,
   }
 }
 
-// Initialize session - NOW USES API ROUTE
-export async function initializeSession() {
-  if (typeof window === 'undefined') return
+// In-flight session init, so the first page view waits for the session row
+// (otherwise increment_session_pageview can run before the row exists).
+let sessionReady: Promise<void> = Promise.resolve()
 
+/**
+ * Initialize the session row. `rotated` marks a session that started because
+ * the old one timed out in an open tab: its referrer and UTM tags belong to
+ * the original visit, so they are not repeated.
+ */
+export function initializeSession(rotated = false): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve()
+  touchSession()
+  sessionReady = postSession(rotated)
+  return sessionReady
+}
+
+async function postSession(rotated: boolean) {
   const sessionId = getSessionId()
   const { browser, os } = getBrowserInfo()
   const deviceType = getDeviceType()
-  const utm = getUTMParams()
+  const utm = rotated ? {} : getUTMParams()
 
   try {
     await fetch('/api/analytics/session', {
@@ -115,7 +159,7 @@ export async function initializeSession() {
         session_id: sessionId,
         visitor_id: getVisitorId(),
         entry_page: window.location.pathname,
-        referrer: document.referrer || null,
+        referrer: rotated ? null : document.referrer || null,
         utm_source: utm.source,
         utm_medium: utm.medium,
         utm_campaign: utm.campaign,
@@ -131,6 +175,9 @@ export async function initializeSession() {
             width: window.screen.width,
             height: window.screen.height,
           },
+          ...(rotated ? { resumed: true } : {}),
+          ...(utm.content ? { utm_content: utm.content } : {}),
+          ...(utm.term ? { utm_term: utm.term } : {}),
         },
       }),
     })
@@ -140,10 +187,15 @@ export async function initializeSession() {
   }
 }
 
-// Track page view - NOW USES API ROUTE
-export async function trackPageView(pageUrl?: string, pageTitle?: string) {
+/**
+ * Track a page view. `viewId` ties later engagement events (time on page,
+ * scroll depth) to this view.
+ */
+export async function trackPageView(pageUrl?: string, pageTitle?: string, viewId?: string) {
   if (typeof window === 'undefined') return
 
+  if (touchSession()) initializeSession(true)
+  await sessionReady
   const sessionId = getSessionId()
   const { browser, os } = getBrowserInfo()
   const deviceType = getDeviceType()
@@ -155,6 +207,7 @@ export async function trackPageView(pageUrl?: string, pageTitle?: string) {
       body: JSON.stringify({
         session_id: sessionId,
         visitor_id: getVisitorId(),
+        view_id: viewId ?? null,
         page_url: pageUrl || window.location.pathname,
         page_title: pageTitle || document.title,
         referrer: document.referrer || null,
@@ -174,9 +227,12 @@ export async function trackPageView(pageUrl?: string, pageTitle?: string) {
 export async function trackEvent(
   eventName: string,
   eventType: string = 'custom',
-  metadata?: Record<string, any>
+  metadata?: Record<string, any>,
+  options?: { keepalive?: boolean; pageUrl?: string }
 ) {
   if (typeof window === 'undefined') return
+  // Engagement flushes fire on tab hide and must not count as activity.
+  if (!options?.keepalive && touchSession()) initializeSession(true)
 
   // Mirror conversions / funnel steps to GA4 (allowlisted, PII-scrubbed,
   // no-op when gtag is missing). The Supabase POST below is unchanged.
@@ -188,21 +244,34 @@ export async function trackEvent(
   const { browser, os } = getBrowserInfo()
   const deviceType = getDeviceType()
 
+  const payload = JSON.stringify({
+    session_id: sessionId,
+    visitor_id: getVisitorId(),
+    event_type: eventType,
+    event_name: eventName,
+    page_url: options?.pageUrl || window.location.pathname,
+    page_title: document.title,
+    device_type: deviceType,
+    browser,
+    os,
+    metadata: metadata || {},
+  })
+
+  // Sent as the page unloads: a beacon survives navigation in every browser.
+  if (options?.keepalive && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+    try {
+      if (navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'application/json' }))) return
+    } catch {
+      // Fall through to fetch.
+    }
+  }
+
   try {
     await fetch('/api/analytics/event', {
       method: 'POST',
+      keepalive: !!options?.keepalive,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        session_id: sessionId,
-        event_type: eventType,
-        event_name: eventName,
-        page_url: window.location.pathname,
-        page_title: document.title,
-        device_type: deviceType,
-        browser,
-        os,
-        metadata: metadata || {},
-      }),
+      body: payload,
     })
   } catch (error) {
     // Silently fail - analytics should not break the app
@@ -239,6 +308,35 @@ export type SteamAnalyticsEvent =
 
 export function trackSteamEvent(event: SteamAnalyticsEvent, metadata?: Record<string, any>) {
   return trackEvent(event, 'steam', metadata)
+}
+
+/**
+ * Sign-up funnel on /login: the tab or link that opened sign-up, the first
+ * field focused, submit, server error and success, plus which provider
+ * button (Google / Steam / magic link) was used. Accounts actually created
+ * are counted from auth_events on the server; these steps show where people
+ * drop off before that.
+ */
+export type SignupFunnelStep =
+  | 'signup_view'
+  | 'signup_form_start'
+  | 'signup_submit'
+  | 'signup_error'
+  | 'signup_complete'
+  | 'auth_provider_click'
+
+export function trackSignupStep(step: SignupFunnelStep, metadata?: Record<string, any>) {
+  // Provider buttons navigate away (Google / Steam redirects) right after.
+  return trackEvent(step, 'funnel', metadata, { keepalive: step === 'auth_provider_click' })
+}
+
+/** Short, PII-free reason for a failed sign-up (no addresses, no names). */
+export function signupErrorReason(message: unknown): string {
+  return String(message || 'unknown')
+    .replace(/[^\s@]+@[^\s@]+/g, '[email]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80)
 }
 
 // Track form submission

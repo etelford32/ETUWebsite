@@ -3,6 +3,7 @@ import { createServerClient } from '@/lib/supabaseServer'
 import { getSession } from '@/lib/session'
 import { getClientInfo } from '@/lib/authEvents'
 import { RateLimiters, getIdentifier } from '@/lib/ratelimit'
+import { redactAnalyticsUrl } from '@/lib/analyticsRedact'
 
 /**
  * POST /api/analytics/event — record a custom interaction event. Best-effort.
@@ -28,13 +29,16 @@ export async function POST(request: NextRequest) {
       user_id: session?.userId ?? null,
       event_type: body.event_type || 'custom',
       event_name: body.event_name,
-      page_url: body.page_url ?? null,
+      page_url: redactAnalyticsUrl(body.page_url),
       page_title: body.page_title ?? null,
       device_type: body.device_type ?? null,
       browser: body.browser ?? null,
       os: body.os ?? null,
       ip_address: ip,
-      metadata: body.metadata ?? {},
+      metadata: {
+        ...(body.metadata && typeof body.metadata === 'object' && !Array.isArray(body.metadata) ? body.metadata : {}),
+        visitor_id: typeof body.visitor_id === 'string' && body.visitor_id.length <= 64 ? body.visitor_id : null,
+      },
     })
 
     await (supabase.rpc as any)('increment_session_events', { p_session_id: sessionId }).then(

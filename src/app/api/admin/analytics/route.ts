@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabaseServer'
 import { getSessionFromRequest } from '@/lib/session'
+import { fetchAll } from '@/lib/superuserAnalytics'
 
 const STAFF_ROLES = ['admin', 'staff']
 
@@ -31,14 +32,25 @@ export async function GET(request: NextRequest) {
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
     const supabase = createServerClient()
 
-    const [sessionsRes, eventsRes] = await Promise.all([
-      supabase.from('user_sessions').select('*').gte('started_at', since).order('started_at', { ascending: false }),
-      supabase.from('analytics_events').select('event_type, page_url, created_at').gte('created_at', since),
+    // Paged: PostgREST returns at most 1000 rows per request, which silently
+    // capped every total on this dashboard.
+    const [sessions, pageViews] = await Promise.all([
+      fetchAll<any>((a, b) =>
+        (supabase.from('user_sessions') as any)
+          .select('session_id, user_id, started_at, page_views, duration_seconds, device_type, referrer, utm_source')
+          .gte('started_at', since)
+          .order('started_at', { ascending: false })
+          .range(a, b)
+      ),
+      fetchAll<any>((a, b) =>
+        (supabase.from('analytics_events') as any)
+          .select('page_url, created_at')
+          .in('event_type', ['page_view', 'pageview'])
+          .gte('created_at', since)
+          .order('created_at', { ascending: false })
+          .range(a, b)
+      ),
     ])
-
-    const sessions: any[] = sessionsRes.data || []
-    const events: any[] = eventsRes.data || []
-    const pageViews = events.filter((e) => e.event_type === 'page_view' || e.event_type === 'pageview')
 
     // Summary
     const uniqueUsers = new Set(sessions.map((s) => s.user_id).filter(Boolean))

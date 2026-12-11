@@ -118,6 +118,13 @@ export const GA4_MIRRORED_EVENTS: ReadonlySet<string> = new Set([
   'steam_unlinked',
   'steam_ownership_verified',
   'steam_ownership_not_owned',
+  // Sign-up funnel on /login (see trackSignupStep) and the prompts leading to it.
+  'auth_cta_click',
+  'signup_view',
+  'signup_form_start',
+  'signup_submit',
+  'signup_error',
+  'auth_provider_click',
 ])
 
 /**

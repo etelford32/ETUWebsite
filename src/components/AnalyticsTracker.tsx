@@ -7,6 +7,7 @@ import {
   trackPageView,
   endSession,
 } from '@/lib/analytics'
+import { beginPageView, installEngagementTracking, setSessionRotationHandler } from '@/lib/engagement'
 import { SIGNUP_COOKIE, isGtagLoaded, sendGtagEvent } from '@/lib/gtag'
 
 const SIGNUP_METHODS = new Set(['email', 'google', 'steam', 'invite'])
@@ -57,7 +58,9 @@ function reportPendingSignUp(): () => void {
  * Mounts the client-side analytics pipeline:
  *  - initializes a session + records the first page view on load
  *  - records a page view on every client-side route change
- *  - ends the session on tab hide / unload
+ *  - measures time on page + scroll depth per view, and outbound / CTA clicks
+ *  - starts a new session (and landing page view) after 30 minutes idle
+ *  - updates the session's end time on tab hide / unload
  *  - reports GA4 `sign_up` after the server creates an account
  *
  * Rendered once from the root layout. All tracking is best-effort and silent.
@@ -68,10 +71,19 @@ export default function AnalyticsTracker() {
 
   // One-time session init + lifecycle listeners.
   useEffect(() => {
-    if (initialized.current) return
-    initialized.current = true
-
-    initializeSession()
+    // Listeners are (re)attached on every mount (React strict mode runs this
+    // effect twice in dev); the session itself is initialized only once.
+    if (!initialized.current) {
+      initialized.current = true
+      initializeSession()
+    }
+    const uninstall = installEngagementTracking()
+    // Coming back to an idle tab: GA4-style new session on the same page.
+    setSessionRotationHandler(() => {
+      const path = window.location.pathname
+      initializeSession(true)
+      void trackPageView(path, undefined, beginPageView(path))
+    })
 
     const handleHidden = () => {
       if (document.visibilityState === 'hidden') endSession()
@@ -80,6 +92,8 @@ export default function AnalyticsTracker() {
     document.addEventListener('visibilitychange', handleHidden)
 
     return () => {
+      uninstall()
+      setSessionRotationHandler(null)
       window.removeEventListener('beforeunload', endSession)
       document.removeEventListener('visibilitychange', handleHidden)
     }
@@ -88,7 +102,7 @@ export default function AnalyticsTracker() {
   // Track every navigation (including the first paint).
   useEffect(() => {
     if (!pathname) return
-    trackPageView(pathname)
+    void trackPageView(pathname, undefined, beginPageView(pathname))
     return reportPendingSignUp()
   }, [pathname])
 
