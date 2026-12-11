@@ -3,6 +3,12 @@ import { createServerClient } from '@/lib/supabaseServer'
 import { getSession } from '@/lib/session'
 import { getClientInfo } from '@/lib/authEvents'
 import { RateLimiters, getIdentifier } from '@/lib/ratelimit'
+import { redactAnalyticsUrl } from '@/lib/analyticsRedact'
+
+/** A client-generated ID, if it is a sane one. */
+function shortId(v: unknown): string | null {
+  return typeof v === 'string' && v.length > 0 && v.length <= 64 ? v : null
+}
 
 /**
  * POST /api/analytics/pageview — record a page view and bump the session's
@@ -29,23 +35,25 @@ export async function POST(request: NextRequest) {
       user_id: session?.userId ?? null,
       event_type: 'page_view',
       event_name: body.page_title || body.page_url || 'page_view',
-      page_url: body.page_url ?? null,
+      page_url: redactAnalyticsUrl(body.page_url),
       page_title: body.page_title ?? null,
-      referrer: body.referrer ?? null,
+      referrer: redactAnalyticsUrl(body.referrer),
       user_agent: body.user_agent ?? null,
       device_type: body.device_type ?? null,
       browser: body.browser ?? null,
       os: body.os ?? null,
       ip_address: ip,
       metadata: {
-        visitor_id: typeof body.visitor_id === 'string' && body.visitor_id.length <= 64 ? body.visitor_id : null,
+        visitor_id: shortId(body.visitor_id),
+        // Joins later page_engagement events (time on page, scroll) to this view.
+        view_id: shortId(body.view_id),
       },
     })
 
     // Bump the rolling page-view count + exit page on the session.
     await (supabase.rpc as any)('increment_session_pageview', {
       p_session_id: sessionId,
-      p_exit_page: body.page_url ?? null,
+      p_exit_page: redactAnalyticsUrl(body.page_url),
     }).then(
       () => {},
       // Function is optional; ignore if not present.

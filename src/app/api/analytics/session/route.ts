@@ -3,6 +3,7 @@ import { createServerClient } from '@/lib/supabaseServer'
 import { getSession } from '@/lib/session'
 import { getClientInfo } from '@/lib/authEvents'
 import { RateLimiters, getIdentifier } from '@/lib/ratelimit'
+import { redactAnalyticsUrl } from '@/lib/analyticsRedact'
 
 /** The browser's persistent visitor ID, if it sent a sane one. */
 function visitorId(body: any): string | null {
@@ -34,8 +35,8 @@ export async function POST(request: NextRequest) {
       {
         session_id: sessionId,
         user_id: session?.userId ?? null,
-        entry_page: body.entry_page ?? null,
-        referrer: body.referrer ?? null,
+        entry_page: redactAnalyticsUrl(body.entry_page),
+        referrer: redactAnalyticsUrl(body.referrer),
         utm_source: body.utm_source ?? null,
         utm_medium: body.utm_medium ?? null,
         utm_campaign: body.utm_campaign ?? null,
