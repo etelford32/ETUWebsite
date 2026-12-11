@@ -198,6 +198,7 @@ See `GAME_FEEDBACK_INTEGRATION.md`; send `"source": "game"` and the bearer if si
 |---|---|
 | `STEAM_PUBLISHER_KEY` | ticket validation, ownership checks, Steam leaderboards (partner.steam-api.com) |
 | `STEAM_APP_ID` | defaults to `4094340` |
+| `STEAM_DEMO_APP_ID` | defaults to `4337280` (the demo). A sign-in ticket the full game rejects is tried against it, since the demo's tickets verify only there. Set it empty to refuse demo tickets |
 | `CRON_SECRET` | the 10-minute Steam retry cron (`/api/cron/steam-leaderboard-sync`) |
 | `LEADERBOARD_MAX_POINTS_PER_SECOND`, `LEADERBOARD_SCORE_ALLOWANCE` | plausibility ceiling tuning (defaults 200 and 5000) |
 | `STEAM_WEB_API_KEY` | persona/avatar lookups only |
