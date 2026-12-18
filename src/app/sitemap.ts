@@ -18,6 +18,7 @@ const STATIC_ROUTES = [
   '/cyl',
   '/demo',
   '/devlog',
+  '/eula',
   '/evil-robots',
   '/factions',
   '/faq',
