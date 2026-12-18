@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     if (kind && KINDS.includes(kind)) query = query.eq('kind', kind)
     if (status && STATUSES.includes(status)) query = query.eq('status', status)
 
-    const [reportsRes, crashesRes, surveyRes] = await Promise.all([
+    const [reportsRes, crashesRes, surveyRes, analyticsRes] = await Promise.all([
       query,
       (supabase.from('game_reports') as any)
         .select('report_id, fingerprint, error, where, install_id, game_version, build, received_at')
@@ -69,8 +69,16 @@ export async function GET(request: NextRequest) {
       (supabase.from('game_survey_summary') as any)
         .select('*')
         .order('last_received_at', { ascending: false }),
+      (supabase.from('game_crash_report') as any)
+        .select('fingerprint, error, where, events, installs, versions, last_seen')
+        .order('last_seen', { ascending: false })
+        .limit(200),
     ])
-    if (reportsRes.error) return NextResponse.json({ error: reportsRes.error.message }, { status: 500 })
+    const queryError = reportsRes.error || crashesRes.error || surveyRes.error
+    if (queryError) {
+      console.error('Admin game reports query failed:', queryError.code)
+      return NextResponse.json({ error: 'Could not load game reports' }, { status: 500 })
+    }
 
     const groups = new Map<string, CrashGroup & { _installs: Set<string>; _builds: Set<string> }>()
     for (const row of crashesRes.data || []) {
@@ -104,7 +112,8 @@ export async function GET(request: NextRequest) {
       {
         reports: reportsRes.data || [],
         crash_groups: crashGroups,
-        survey: surveyRes.error ? [] : surveyRes.data || [],
+        analytics_crashes: analyticsRes.error ? null : analyticsRes.data || [],
+        survey: surveyRes.data || [],
       },
       { headers: { 'Cache-Control': 'no-store' } }
     )
