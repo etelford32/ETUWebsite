@@ -151,8 +151,19 @@ export default function Header() {
           <div className="hidden lg:flex items-center gap-2 shrink-0">
             {staff.isSuperuser && <NavLink href="/admin/superuser">👑 Superuser</NavLink>}
             {staff.isAdmin && <NavLink href="/admin">Admin</NavLink>}
-            <NavLink href="/profile">Profile</NavLink>
-            {/* Demo-day funnel: sign up first, then wishlist. */}
+            {staff.signedIn ? (
+              <NavLink href="/profile">Profile</NavLink>
+            ) : (
+              // Signed out: a quiet way in. Once the demo is live the big
+              // button below plays the demo, so this is the sign-up link.
+              <DemoSignupButton
+                placement="header-signup"
+                signupOnly
+                className="px-3 py-2 rounded-lg text-sm font-semibold text-cyan-300 hover:text-cyan-200 hover:bg-white/5 transition-colors whitespace-nowrap"
+              >
+                Sign up
+              </DemoSignupButton>
+            )}
             {staff.signedIn ? (
               <WishlistButton placement="header" className="btn-3d btn-3d-steam !py-2 !px-4 !text-sm" icon={false}>
                 Wishlist on Steam
@@ -198,6 +209,15 @@ export default function Header() {
             <WishlistButton placement="header-mobile" className="btn-3d btn-3d-steam w-full" icon={false}>
               Wishlist on Steam
             </WishlistButton>
+            {!staff.signedIn && (
+              <DemoSignupButton
+                placement="header-mobile-signup"
+                signupOnly
+                className="btn-ghost w-full justify-center"
+              >
+                Create free account
+              </DemoSignupButton>
+            )}
           </div>
 
           <Link

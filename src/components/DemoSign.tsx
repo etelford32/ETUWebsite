@@ -10,10 +10,18 @@ const UNITS = ['Days', 'Hrs', 'Min', 'Sec'] as const
  * inside a frame with a beam of light running round it. Once the demo is out
  * it turns green and drops the clock. Styled by `.demo-sign` in globals.css.
  */
-export default function DemoSign({ className = '' }: { className?: string }) {
+export default function DemoSign({
+  className = '',
+  live = false,
+}: {
+  className?: string
+  /** Render the "live now" board straight away, with no countdown flash
+   *  before hydration. For pages that only run after launch. */
+  live?: boolean
+}) {
   const parts = useCountdown(DEMO_RELEASE_AT)
 
-  if (parts === null) {
+  if (live || parts === null) {
     return (
       <div className={`demo-sign demo-sign--live ${className}`} role="status">
         <div className="demo-sign__head">

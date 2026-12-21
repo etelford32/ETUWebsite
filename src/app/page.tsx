@@ -11,8 +11,6 @@ import DemoSignupButton from "@/components/DemoSignupButton";
 import DemoSign from "@/components/DemoSign";
 import EyeBackdrop from "@/components/EyeBackdrop";
 import TrailerPlayer from "@/components/TrailerPlayer";
-import { DEMO_DATE_LABEL, DEMO_DATE_SHORT, DEMO_PATH } from "@/lib/campaign";
-import { useDemoLive } from "@/lib/useDemoLive";
 
 // Hero title emphasis: UNIVERSE leads, EXPLORE a step up, THE and 2175 recede
 const TITLE_SCALE = { Explore: 1.12, the: 0.62, Universe: 1.55, "2175": 0.72 };
@@ -212,8 +210,6 @@ const FACTIONS = [
 ];
 
 export default function HomePage() {
-  const demoLive = useDemoLive();
-
   useEffect(() => {
     // Section reveal animation (the hero uses .reveal-now, which needs no JS)
     const io = new IntersectionObserver(
@@ -233,7 +229,7 @@ export default function HomePage() {
     <>
       <Header />
 
-      {/* HERO — brand, then the demo-day funnel (Sign up › Wishlist), then the pitch */}
+      {/* HERO — brand, then the funnel (Play the demo › Wishlist › Account), then the pitch */}
       <section
         id="home"
         className="relative min-h-[92svh] flex items-center overflow-hidden"
@@ -283,64 +279,59 @@ export default function HomePage() {
             Fly solo or in four-pilot co-op.
           </p>
 
-          {/* Demo day comes straight after, so the launch board and its
-              buttons share the first screen with the Eye: board, then
-              Sign up › Wishlist */}
+          {/* The demo is out: the launch board, then the three asks in
+              order of weight. Play the demo › Wishlist › Create an account. */}
+          {/* A small live badge, not the full launch board, so the Play
+              button stays on the first screen of a laptop */}
           <div className="reveal-now mt-5 md:mt-6 flex justify-center">
-            <DemoSign />
+            <span className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-950/80 ring-1 ring-emerald-400/60 backdrop-blur-sm uppercase font-bold tracking-[0.16em] text-sm md:text-base text-emerald-200">
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              </span>
+              The free demo is out now
+            </span>
           </div>
 
-          <div className="reveal-now mt-5 md:mt-6 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
-            <DemoSignupButton
-              placement="home-hero"
-              className="btn-3d btn-3d-demo w-full sm:w-auto text-lg md:text-xl md:px-9 md:py-4 whitespace-nowrap"
-            />
+          <div className="reveal-now mt-4 md:mt-5 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
+            <WishlistButton
+              placement="home-hero-demo"
+              intent="demo"
+              className="btn-3d btn-3d-demo group w-full sm:w-auto text-xl md:text-2xl md:px-10 md:py-5 whitespace-nowrap"
+            >
+              <SteamIcon className="w-7 h-7 md:w-8 md:h-8 transition-transform group-hover:scale-110" />
+              <span>Play the Free Demo</span>
+            </WishlistButton>
 
             <WishlistButton
               placement="home-hero"
-              className="btn-3d btn-3d-steam group w-full sm:w-auto text-lg md:text-xl md:px-9 md:py-4 whitespace-nowrap"
+              className="btn-3d btn-3d-steam group w-full sm:w-auto text-base md:text-lg md:px-7 md:py-3.5 whitespace-nowrap"
             >
-              <SteamIcon className="w-7 h-7 transition-transform group-hover:scale-110" />
+              <SteamIcon className="w-6 h-6 transition-transform group-hover:scale-110" />
               <span>Wishlist on Steam</span>
             </WishlistButton>
           </div>
 
-          {/* Two dates, said plainly: the playtest takes sign-ups today, the
-              demo arrives on demo day. Once the demo is out this line goes. */}
-          {!demoLive && (
-            <div className="reveal-now mt-5 md:mt-6 flex justify-center">
-              <WishlistButton
-                placement="home-hero-playtest"
-                intent="playtest"
-                className="group inline-flex items-center gap-3 px-5 py-3 rounded-2xl sm:rounded-full bg-emerald-950/85 ring-1 ring-emerald-400/60 backdrop-blur-sm text-left text-base md:text-lg text-emerald-50 leading-snug hover:bg-emerald-900/90 hover:ring-emerald-300 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-              >
-                <span className="relative flex h-3 w-3 shrink-0" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
-                </span>
-                <span>
-                  <span className="font-bold text-white">Can&apos;t wait? Playtest sign-ups are open now.</span>{" "}
-                  <span className="font-semibold text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 whitespace-nowrap group-hover:text-emerald-200">
-                    Request access on Steam →
-                  </span>
-                </span>
-              </WishlistButton>
-            </div>
-          )}
+          <p
+            className="reveal-now mt-3 text-base md:text-lg font-medium text-slate-200"
+            style={{ textShadow: "0 2px 8px rgba(0,0,0,.85)" }}
+          >
+            Free on Steam · Windows · macOS · Linux
+          </p>
 
+          {/* Third ask: the account. Quieter than the two Steam buttons. */}
           <p
             className="reveal-now mt-5 mx-auto max-w-2xl text-lg md:text-xl text-slate-100 text-balance"
             style={{ textShadow: "0 2px 8px rgba(0,0,0,.85)" }}
           >
-            {demoLive
-              ? "The demo is live. Create your commander account to claim your callsign."
-              : "Create your commander account, wishlist on Steam, and be ready when the demo lands."}{" "}
-            <Link
-              href={DEMO_PATH}
+            Played it already? Claim your callsign and a spot on the leaderboard.{" "}
+            <DemoSignupButton
+              placement="home-hero-signup"
+              signupOnly
               className="block sm:inline py-2.5 sm:py-0 font-semibold text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-cyan-200 hover:decoration-cyan-200 transition-colors whitespace-nowrap"
             >
-              How demo day works →
-            </Link>
+              Create a free account →
+            </DemoSignupButton>
           </p>
 
           <div className="hero-rule reveal-now mt-9 md:mt-12" aria-hidden="true" />
@@ -463,22 +454,8 @@ export default function HomePage() {
               The War So Far
             </h2>
             <p className="mt-4 text-lg md:text-2xl text-slate-100 leading-relaxed text-balance">
-              {demoLive
-                ? "What the playtest pilots have been fighting."
-                : `All of this is in the Steam playtest today, and sign\u2011ups are open. The free demo follows on ${DEMO_DATE_SHORT}.`}
+              What the playtest pilots have been fighting.
             </p>
-            {!demoLive && (
-              <div className="mt-6 flex justify-center">
-                <WishlistButton
-                  placement="home-now-playing"
-                  intent="playtest"
-                  className="btn-ghost btn-ghost--lg"
-                >
-                  <SteamIcon className="w-5 h-5" />
-                  Request playtest access
-                </WishlistButton>
-              </div>
-            )}
           </header>
 
           <div className="space-y-12 md:space-y-20">
@@ -621,7 +598,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Final CTA — same order as the hero: Sign up › Wishlist › Play.
+      {/* Final CTA — same order as the hero: Play the demo › Wishlist › Account.
           The lower half of the hero art closes the page: the fighter still
           running, the launch board over it. */}
       <section
@@ -651,43 +628,34 @@ export default function HomePage() {
               Join the Mission
             </h2>
             <p className="mt-4 text-lg md:text-2xl text-slate-100 leading-relaxed">
-              {demoLive
-                ? "The free demo is live on Steam."
-                : "Three steps and you are ready for demo day."}
+              The free demo is live on Steam.
             </p>
           </header>
 
           <div className="reveal -mt-2 md:-mt-4 mb-10 md:mb-14 flex justify-center">
-            <DemoSign />
+            <DemoSign live />
           </div>
 
           <ol className="grid md:grid-cols-3 gap-6 lg:gap-8">
             <CtaCard
               step="Step 1"
-              title="Create Your Account"
-              body="Free, and it takes a minute. Claim your callsign, your commander profile and your place on the leaderboard."
-              featured={!demoLive}
+              title="Play the Free Demo"
+              body="The demo is out now on Steam. Download it and fly: solo, or with up to three friends."
+              featured
             >
-              <DemoSignupButton
-                placement="home-cta-signup"
-                signupOnly
-                className={
-                  demoLive
-                    ? CTA_GHOST_CLASS
-                    : "btn-3d btn-3d-demo w-full whitespace-nowrap !px-5 text-base md:text-lg"
-                }
+              <WishlistButton
+                placement="home-cta-demo"
+                intent="demo"
+                className="btn-3d btn-3d-demo w-full whitespace-nowrap !px-5 text-base md:text-lg"
               >
-                {demoLive ? "Create Account" : "Sign up for demo day"}
-              </DemoSignupButton>
+                <SteamIcon className="w-6 h-6" />
+                Play the free demo
+              </WishlistButton>
             </CtaCard>
             <CtaCard
               step="Step 2"
               title="Wishlist on Steam"
-              body={
-                demoLive
-                  ? "The best way to support the game. Steam tells you when Early Access launches."
-                  : "The best way to support the game. While you are on the store page, request playtest access: sign-ups are open now."
-              }
+              body="The best way to support the game. Steam tells you the moment Early Access launches."
             >
               <WishlistButton placement="home-cta-wishlist" className={CTA_GHOST_CLASS}>
                 <SteamIcon className="w-6 h-6" />
@@ -696,27 +664,12 @@ export default function HomePage() {
             </CtaCard>
             <CtaCard
               step="Step 3"
-              title={demoLive ? "Play the Free Demo" : `Play on ${DEMO_DATE_SHORT}`}
-              body={
-                demoLive
-                  ? "The demo is out now on Steam. Download it and fly."
-                  : `The free demo lands on Steam on ${DEMO_DATE_LABEL}. Your checklist keeps the countdown.`
-              }
-              featured={demoLive}
+              title="Create Your Account"
+              body="Free, and it takes a minute. Claim your callsign, your commander profile and your place on the leaderboard."
             >
-              {demoLive ? (
-                <WishlistButton
-                  placement="home-cta-demo"
-                  intent="demo"
-                  className="btn-3d btn-3d-demo w-full whitespace-nowrap !px-5 text-base md:text-lg"
-                >
-                  Play the free demo
-                </WishlistButton>
-              ) : (
-                <Link href={DEMO_PATH} className={CTA_GHOST_CLASS}>
-                  See the Checklist
-                </Link>
-              )}
+              <DemoSignupButton placement="home-cta-signup" signupOnly className={CTA_GHOST_CLASS}>
+                Create Account
+              </DemoSignupButton>
             </CtaCard>
           </ol>
         </div>

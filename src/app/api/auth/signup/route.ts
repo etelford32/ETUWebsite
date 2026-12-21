@@ -19,6 +19,19 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Validate password strength first: a weak password costs nothing to
+    // reject and must not use up one of the three sign-up attempts.
+    const passwordValidation = validatePassword(password)
+    if (!passwordValidation.valid) {
+      return NextResponse.json(
+        {
+          error: 'Password does not meet security requirements',
+          details: passwordValidation.errors
+        },
+        { status: 400 }
+      )
+    }
+
     // Rate limiting: 3 signup attempts per hour per email+IP combination
     const identifier = getEmailIdentifier(email.toLowerCase(), request)
     const rateLimitResult = RateLimiters.signup(identifier)
@@ -38,18 +51,6 @@ export async function POST(request: NextRequest) {
             'X-RateLimit-Reset': new Date(rateLimitResult.resetAt).toISOString()
           }
         }
-      )
-    }
-
-    // Validate password strength
-    const passwordValidation = validatePassword(password)
-    if (!passwordValidation.valid) {
-      return NextResponse.json(
-        {
-          error: 'Password does not meet security requirements',
-          details: passwordValidation.errors
-        },
-        { status: 400 }
       )
     }
 
