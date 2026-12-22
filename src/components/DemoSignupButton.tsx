@@ -11,7 +11,8 @@ interface DemoSignupButtonProps {
   /** Which button this is (header, hero, …) for the analytics funnel. */
   placement: string
   className?: string
-  /** Label before launch. Defaults to "Sign up for demo day". */
+  /** Sign-up label. Defaults to "Sign up for demo day" before launch and
+   *  "Create free account" after. */
   children?: ReactNode
   /** Label once the demo is live. Defaults to "Play the free demo". */
   liveLabel?: ReactNode
@@ -50,7 +51,7 @@ export default function DemoSignupButton({
         void trackEvent('demo_signup_click', 'click', { placement })
       }}
     >
-      {children ?? 'Sign up for demo day'}
+      {children ?? (live ? 'Create free account' : 'Sign up for demo day')}
     </Link>
   )
 }

@@ -10,6 +10,7 @@ import { DEMO_DATE_LABEL, DEMO_PATH } from '@/lib/campaign'
 import { useDemoLive } from '@/lib/useDemoLive'
 import Image from 'next/image'
 import { trackSignupStep, signupErrorReason } from '@/lib/analytics'
+import { validatePassword } from '@/lib/passwordValidation'
 
 // ─── Forgot Username Modal ────────────────────────────────────────────────────
 
@@ -103,6 +104,33 @@ function ForgotUsernameModal({ onClose }: { onClose: () => void }) {
   )
 }
 
+// ─── Password requirements (sign-up) ─────────────────────────────────────────
+
+/** The server's rules (src/lib/passwordValidation.ts), shown while typing. */
+const PASSWORD_RULES: { label: string; test: (p: string) => boolean }[] = [
+  { label: '8+ characters', test: (p) => p.length >= 8 },
+  { label: 'Uppercase letter', test: (p) => /[A-Z]/.test(p) },
+  { label: 'Lowercase letter', test: (p) => /[a-z]/.test(p) },
+  { label: 'Number', test: (p) => /[0-9]/.test(p) },
+  { label: 'Symbol (!@#…)', test: (p) => /[^A-Za-z0-9]/.test(p) },
+]
+
+function PasswordRules({ password }: { password: string }) {
+  return (
+    <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-label="Password requirements">
+      {PASSWORD_RULES.map((r) => {
+        const ok = r.test(password)
+        return (
+          <li key={r.label} className={ok ? 'text-emerald-400' : 'text-slate-400'}>
+            <span aria-hidden="true">{ok ? '✓' : '○'}</span> {r.label}
+            <span className="sr-only">{ok ? ' (met)' : ' (not met)'}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 // ─── Main Login Form ──────────────────────────────────────────────────────────
 
 function LoginForm() {
@@ -124,6 +152,12 @@ function LoginForm() {
   const signupViewSent = useRef(false)
   const signupStartSent = useRef(false)
   const signupVia = useRef<'link' | 'tab'>('link')
+  // The message sits above the form; bring it into view so an error is
+  // never hidden off-screen below the fold after pressing Create Account.
+  const messageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (message) messageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [message])
 
   useEffect(() => {
     if (mode !== 'signup' || signupViewSent.current) return
@@ -204,6 +238,10 @@ function LoginForm() {
       if (mode === 'signup') {
         trackSignupStep('signup_submit', { method: 'email' })
         if (password !== confirmPassword) throw new Error('Passwords do not match')
+        // Same rules as the server, checked here so a weak password never
+        // spends one of the three sign-up attempts the server allows an hour.
+        const strength = validatePassword(password)
+        if (!strength.valid) throw new Error(strength.errors[0])
 
         const res = await fetch('/api/auth/signup', {
           method: 'POST',
@@ -216,8 +254,11 @@ function LoginForm() {
           }),
         })
 
-        const data = await res.json()
-        if (!res.ok) throw new Error(data.error || 'Failed to create account')
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          const detail = Array.isArray(data.details) && data.details.length ? `: ${data.details[0]}` : ''
+          throw new Error((data.error || 'Failed to create account') + detail)
+        }
         trackSignupStep('signup_complete', { method: 'email' })
 
         setMessage({
@@ -344,7 +385,9 @@ function LoginForm() {
               </h3>
               <p className="text-sm text-amber-100/90 mt-1">
                 {mode === 'signup'
-                  ? 'Step 1 of 3: create your commander account. Next you wishlist on Steam.'
+                  ? demoLive
+                    ? 'Create your commander account: claim your callsign and your place on the leaderboard.'
+                    : 'Step 1 of 3: create your commander account. Next you wishlist on Steam.'
                   : 'Sign in to pick up your demo-day checklist.'}
               </p>
             </motion.div>
@@ -398,6 +441,8 @@ function LoginForm() {
               {message && (
                 <motion.div
                   key="msg"
+                  ref={messageRef}
+                  role={message.type === 'error' ? 'alert' : 'status'}
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
@@ -479,6 +524,8 @@ function LoginForm() {
                   </button>
                 </div>
               </div>
+
+              {mode === 'signup' && <PasswordRules password={password} />}
 
               {/* Confirm password (signup only) */}
               {mode === 'signup' && (
