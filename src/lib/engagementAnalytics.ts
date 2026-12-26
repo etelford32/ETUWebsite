@@ -1,5 +1,5 @@
 import { createServerClient } from './supabaseServer'
-import { BOT_UA, fetchAll } from './superuserAnalytics'
+import { classifyVisits, fetchAll, loadClientEvents, loadStaff } from './visitFilter'
 import { SITE_URL } from './siteUrl'
 
 /**
@@ -17,39 +17,15 @@ import { SITE_URL } from './siteUrl'
  *    conversion (account created / Steam wishlist click).
  *  - Bounce rate: share of sessions that were NOT engaged.
  *  - Exit page: the last page viewed in a session. Exit rate = exits / views.
- * Only visits by people are counted. Left out, and reported in `excluded`:
- *  - bots         the user agent says so (BOT_UA)
- *  - staff        signed in as staff, or on a browser staff have ever signed
- *                 in on (so the owner's logged-out visits don't count)
- *  - unconfirmed  nothing showed a person was there: no time-on-page report,
- *                 click or funnel step, no session end, no account. A real
- *                 browser reports when its tab is hidden or closed, however
- *                 short the visit, so real bounces still count; crawlers
- *                 posing as Chrome load one page and never report. A visit
- *                 still open in its tab also waits here until it reports.
+ * Only visits by people are counted (visitFilter.ts); the rest are reported
+ * in `excluded`.
  */
 
-const STAFF_ROLES = ['admin', 'staff', 'moderator']
 const ENGAGED_SECONDS = 10
 /** One page view can't count for more than this (tab left open). */
 const MAX_VIEW_MS = 30 * 60 * 1000
 const SIGNUP_ATTRIBUTION_MS = 30 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
-
-const CLIENT_EVENTS = [
-  'page_engagement',
-  'outbound_click',
-  'auth_cta_click',
-  'cta_click',
-  'wishlist_steam',
-  'demo_signup_click',
-  'signup_view',
-  'signup_form_start',
-  'signup_submit',
-  'signup_error',
-  'signup_complete',
-  'auth_provider_click',
-]
 
 // ─── Output shape ────────────────────────────────────────────────────────────
 
@@ -202,8 +178,6 @@ interface Session {
   events: { name: string; at: number; page: string; meta: any }[]
   signups: number
   wishlists: number
-  /** Something showed a person was there (see the header comment). */
-  confirmed: boolean
 }
 
 export async function getEngagementReport(days: number): Promise<EngagementReport> {
@@ -227,14 +201,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
         .order('created_at', { ascending: true })
         .range(a, b)
     ),
-    fetchAll<any>((a, b) =>
-      (supabase.from('analytics_events') as any)
-        .select('session_id, user_id, event_name, page_url, metadata, created_at')
-        .in('event_name', CLIENT_EVENTS)
-        .gte('created_at', since)
-        .order('created_at', { ascending: true })
-        .range(a, b)
-    ),
+    loadClientEvents(supabase, since),
     fetchAll<any>((a, b) =>
       (supabase.from('auth_events') as any)
         .select('user_id, method, created_at')
@@ -243,53 +210,15 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
         .order('created_at', { ascending: true })
         .range(a, b)
     ),
-    fetchAll<any>((a, b) =>
-      (supabase.from('profiles') as any)
-        .select('id')
-        .or(`role.in.(${STAFF_ROLES.join(',')}),is_superuser.eq.true`)
-        .order('id', { ascending: true })
-        .range(a, b)
-    ),
+    loadStaff(supabase),
   ])
 
-  const staffIds = new Set<string>(staff.map((p: any) => p.id))
+  const staffIds = staff.ids
 
-  // Browsers staff have signed in on, at any time (not just in this window).
-  const staffVisitors = new Set<string>()
-  if (staffIds.size) {
-    const rows = await fetchAll<any>((a, b) =>
-      (supabase.from('analytics_events') as any)
-        .select('id, metadata')
-        .eq('event_type', 'page_view')
-        .in('user_id', Array.from(staffIds))
-        .order('id', { ascending: true })
-        .range(a, b)
-    )
-    for (const row of rows) {
-      const id = row.metadata?.visitor_id
-      if (typeof id === 'string' && id) staffVisitors.add(id)
-    }
-  }
-  const isStaff = (row: any) =>
-    (row.user_id && staffIds.has(row.user_id)) || staffVisitors.has(row.metadata?.visitor_id)
-
-  // ── Exclude bots and staff ──
-  const botSessions = new Set<string>()
-  const staffSessions = new Set<string>()
-  for (const s of rawSessions) {
-    if (BOT_UA.test(s.metadata?.user_agent || '')) botSessions.add(s.session_id)
-    if (isStaff(s)) staffSessions.add(s.session_id)
-  }
-  for (const v of rawViews) {
-    if (BOT_UA.test(v.user_agent || '')) botSessions.add(v.session_id)
-    if (isStaff(v)) staffSessions.add(v.session_id)
-  }
-  for (const e of rawEvents) {
-    if (isStaff(e)) staffSessions.add(e.session_id)
-  }
-  // A visit that is both counts once, as a bot.
-  botSessions.forEach((id) => staffSessions.delete(id))
-  const excluded = new Set<string>([...Array.from(botSessions), ...Array.from(staffSessions)])
+  // ── Keep only visits by people ──
+  const groups = classifyVisits(rawSessions, rawViews, rawEvents, staff)
+  const excluded = new Set<string>()
+  for (const group of [groups.bots, groups.staff, groups.unconfirmed]) group.forEach((id) => excluded.add(id))
 
   // ── Build sessions ──
   const sessions = new Map<string, Session>()
@@ -305,7 +234,6 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     events: [],
     signups: 0,
     wishlists: 0,
-    confirmed: false,
   })
 
   for (const s of rawSessions) {
@@ -315,7 +243,6 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     sess.channel = classifyChannel(s)
     sess.device = s.device_type || 'unknown'
     if (s.user_id) sess.users.add(s.user_id)
-    if (s.user_id || s.ended_at) sess.confirmed = true
     if (s.ended_at) sess.lastAt = Math.max(sess.lastAt, new Date(s.ended_at).getTime())
     ;(sess as any).entryPage = s.entry_page
     sessions.set(s.session_id, sess)
@@ -335,10 +262,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     const view: View = { path: normalizePath(v.page_url), at, viewId: v.metadata?.view_id || null, engagedMs: null, scrollPct: null }
     sess.views.push(view)
     if (view.viewId) viewById.set(view.viewId, view)
-    if (v.user_id) {
-      sess.users.add(v.user_id)
-      sess.confirmed = true
-    }
+    if (v.user_id) sess.users.add(v.user_id)
     sess.lastAt = Math.max(sess.lastAt, at)
   }
 
@@ -360,8 +284,6 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     if (excluded.has(e.session_id)) continue
     const at = new Date(e.created_at).getTime()
     const meta = e.metadata || {}
-    const reporting = sessions.get(e.session_id)
-    if (reporting) reporting.confirmed = true
 
     if (e.event_name === 'page_engagement') {
       trackingSince = trackingSince === null ? at : Math.min(trackingSince, at)
@@ -383,14 +305,6 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
       sess.wishlists++
     }
   }
-
-  // ── Drop visits nothing confirmed (crawlers posing as browsers) ──
-  let unconfirmed = 0
-  sessions.forEach((sess, id) => {
-    if (sess.confirmed) return
-    unconfirmed++
-    sessions.delete(id)
-  })
 
   // ── Attribute account creations to the visit they happened in ──
   const sessionsByUser = new Map<string, Session[]>()
@@ -657,7 +571,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
       wishlistClicks: list.filter((s) => s.wishlists > 0).length,
       returningVisitorRate: pct(returningVisitors, visitorDays.size),
     },
-    excluded: { bots: botSessions.size, staff: staffSessions.size, unconfirmed },
+    excluded: { bots: groups.bots.size, staff: groups.staff.size, unconfirmed: groups.unconfirmed.size },
     funnel,
     signupMethods: Array.from(signupMethods.entries())
       .map(([method, signups]) => ({ method, signups }))

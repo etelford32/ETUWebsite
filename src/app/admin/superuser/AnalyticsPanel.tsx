@@ -23,7 +23,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
   {
     title: 'Traffic',
     rows: [
-      { label: 'Visits', hint: 'Browser sessions started', value: (m) => int(m.visits) },
+      { label: 'Visits', hint: 'Browser sessions by people, admin visits included; bots left out', value: (m) => int(m.visits) },
       { label: 'Unique visitors', hint: 'Distinct browsers', value: (m) => int(m.uniqueVisitors) },
       { label: 'Page views', hint: 'All page loads and route changes', value: (m) => int(m.pageViews) },
       { label: 'Admin visits', hint: 'Visits by admin, staff, moderator or superuser accounts', value: (m) => int(m.adminVisits) },

@@ -1,4 +1,5 @@
 import { createServerClient } from './supabaseServer'
+import { BOT_UA, classifyVisits, fetchAll, loadClientEvents, loadStaff } from './visitFilter'
 
 /**
  * Site traffic and account metrics for the superuser console.
@@ -11,6 +12,9 @@ import { createServerClient } from './supabaseServer'
  *
  * Counted per calendar period (today / this week / this month) whose start
  * instants the caller supplies, so the boundaries follow the viewer's timezone.
+ *
+ * Bots, declared or not, are left out (visitFilter.ts). Staff visits stay in:
+ * this console reports them as `adminVisits`.
  */
 
 export type PeriodKey = 'today' | 'week' | 'month'
@@ -61,22 +65,7 @@ export interface SiteAnalytics {
 const ADMIN_ROLES = ['admin', 'staff', 'moderator']
 // A tab left open overnight shouldn't count as eight hours of reading.
 const MAX_SESSION_SECONDS = 3 * 60 * 60
-const PAGE_SIZE = 1000
-// Crawlers, link unfurlers and uptime checkers run our client JS too.
-export const BOT_UA = /bot|spider|crawl|slurp|headless|lighthouse|preview|facebookexternalhit|^google$|python|curl|wget|monitor|dataprovider|claude\//i
-
 type Supabase = ReturnType<typeof createServerClient>
-
-/** Page through a query past PostgREST's 1000-row response cap. */
-export async function fetchAll<T>(build: (from: number, to: number) => any): Promise<T[]> {
-  const rows: T[] = []
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await build(from, from + PAGE_SIZE - 1)
-    if (error) throw error
-    rows.push(...(data || []))
-    if (!data || data.length < PAGE_SIZE) return rows
-  }
-}
 
 /**
  * One key per browser: the persistent visitor ID when the client sent one,
@@ -95,7 +84,7 @@ export async function getSiteAnalytics(
   const supabase: Supabase = createServerClient()
   const since = new Date(Math.min(...PERIOD_KEYS.map((k) => starts[k].getTime()))).toISOString()
 
-  const [allSessions, allPageViews, authEvents, profiles, steamFunnel] = await Promise.all([
+  const [allSessions, allPageViews, authEvents, profiles, steamFunnel, clientEvents, staff] = await Promise.all([
     fetchAll<any>((a, b) =>
       (supabase.from('user_sessions') as any)
         .select('session_id, user_id, started_at, ended_at, duration_seconds, ip_address, metadata')
@@ -135,11 +124,15 @@ export async function getSiteAnalytics(
         .order('created_at', { ascending: true })
         .range(a, b)
     ),
+    loadClientEvents(supabase, since),
+    loadStaff(supabase),
   ])
   const funnelEvents = steamFunnel.filter((ev) => !BOT_UA.test(ev.user_agent || ''))
 
-  const sessions = allSessions.filter((s) => !BOT_UA.test(s.metadata?.user_agent || ''))
-  const pageViews = allPageViews.filter((ev) => !BOT_UA.test(ev.user_agent || ''))
+  const { bots, unconfirmed } = classifyVisits(allSessions, allPageViews, clientEvents, staff)
+  const isBot = (row: any) => bots.has(row.session_id) || unconfirmed.has(row.session_id)
+  const sessions = allSessions.filter((s) => !isBot(s))
+  const pageViews = allPageViews.filter((ev) => !isBot(ev))
 
   // Resolve each visit to one visitor key up front: crawler farms and mobile
   // networks change IP mid-visit, which would otherwise split it in two.
