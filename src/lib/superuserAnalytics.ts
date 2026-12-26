@@ -63,7 +63,7 @@ const ADMIN_ROLES = ['admin', 'staff', 'moderator']
 const MAX_SESSION_SECONDS = 3 * 60 * 60
 const PAGE_SIZE = 1000
 // Crawlers, link unfurlers and uptime checkers run our client JS too.
-export const BOT_UA = /bot|spider|crawl|slurp|headless|lighthouse|preview|facebookexternalhit|^google$|python|curl|wget|monitor/i
+export const BOT_UA = /bot|spider|crawl|slurp|headless|lighthouse|preview|facebookexternalhit|^google$|python|curl|wget|monitor|dataprovider|claude\//i
 
 type Supabase = ReturnType<typeof createServerClient>
 

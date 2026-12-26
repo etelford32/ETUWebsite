@@ -17,7 +17,16 @@ import { SITE_URL } from './siteUrl'
  *    conversion (account created / Steam wishlist click).
  *  - Bounce rate: share of sessions that were NOT engaged.
  *  - Exit page: the last page viewed in a session. Exit rate = exits / views.
- * Bots and staff/admin traffic are excluded throughout.
+ * Only visits by people are counted. Left out, and reported in `excluded`:
+ *  - bots         the user agent says so (BOT_UA)
+ *  - staff        signed in as staff, or on a browser staff have ever signed
+ *                 in on (so the owner's logged-out visits don't count)
+ *  - unconfirmed  nothing showed a person was there: no time-on-page report,
+ *                 click or funnel step, no session end, no account. A real
+ *                 browser reports when its tab is hidden or closed, however
+ *                 short the visit, so real bounces still count; crawlers
+ *                 posing as Chrome load one page and never report. A visit
+ *                 still open in its tab also waits here until it reports.
  */
 
 const STAFF_ROLES = ['admin', 'staff', 'moderator']
@@ -91,6 +100,8 @@ export interface EngagementReport {
     wishlistClicks: number
     returningVisitorRate: number
   }
+  /** Visits left out of every number above and below. */
+  excluded: { bots: number; staff: number; unconfirmed: number }
   funnel: FunnelStep[]
   signupMethods: { method: string; signups: number }[]
   providerClicks: { provider: string; mode: string; clicks: number }[]
@@ -191,6 +202,8 @@ interface Session {
   events: { name: string; at: number; page: string; meta: any }[]
   signups: number
   wishlists: number
+  /** Something showed a person was there (see the header comment). */
+  confirmed: boolean
 }
 
 export async function getEngagementReport(days: number): Promise<EngagementReport> {
@@ -241,17 +254,42 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
 
   const staffIds = new Set<string>(staff.map((p: any) => p.id))
 
+  // Browsers staff have signed in on, at any time (not just in this window).
+  const staffVisitors = new Set<string>()
+  if (staffIds.size) {
+    const rows = await fetchAll<any>((a, b) =>
+      (supabase.from('analytics_events') as any)
+        .select('id, metadata')
+        .eq('event_type', 'page_view')
+        .in('user_id', Array.from(staffIds))
+        .order('id', { ascending: true })
+        .range(a, b)
+    )
+    for (const row of rows) {
+      const id = row.metadata?.visitor_id
+      if (typeof id === 'string' && id) staffVisitors.add(id)
+    }
+  }
+  const isStaff = (row: any) =>
+    (row.user_id && staffIds.has(row.user_id)) || staffVisitors.has(row.metadata?.visitor_id)
+
   // ── Exclude bots and staff ──
-  const excluded = new Set<string>()
+  const botSessions = new Set<string>()
+  const staffSessions = new Set<string>()
   for (const s of rawSessions) {
-    if (BOT_UA.test(s.metadata?.user_agent || '') || (s.user_id && staffIds.has(s.user_id))) excluded.add(s.session_id)
+    if (BOT_UA.test(s.metadata?.user_agent || '')) botSessions.add(s.session_id)
+    if (isStaff(s)) staffSessions.add(s.session_id)
   }
   for (const v of rawViews) {
-    if (BOT_UA.test(v.user_agent || '') || (v.user_id && staffIds.has(v.user_id))) excluded.add(v.session_id)
+    if (BOT_UA.test(v.user_agent || '')) botSessions.add(v.session_id)
+    if (isStaff(v)) staffSessions.add(v.session_id)
   }
   for (const e of rawEvents) {
-    if (e.user_id && staffIds.has(e.user_id)) excluded.add(e.session_id)
+    if (isStaff(e)) staffSessions.add(e.session_id)
   }
+  // A visit that is both counts once, as a bot.
+  botSessions.forEach((id) => staffSessions.delete(id))
+  const excluded = new Set<string>([...Array.from(botSessions), ...Array.from(staffSessions)])
 
   // ── Build sessions ──
   const sessions = new Map<string, Session>()
@@ -267,6 +305,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     events: [],
     signups: 0,
     wishlists: 0,
+    confirmed: false,
   })
 
   for (const s of rawSessions) {
@@ -276,6 +315,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     sess.channel = classifyChannel(s)
     sess.device = s.device_type || 'unknown'
     if (s.user_id) sess.users.add(s.user_id)
+    if (s.user_id || s.ended_at) sess.confirmed = true
     if (s.ended_at) sess.lastAt = Math.max(sess.lastAt, new Date(s.ended_at).getTime())
     ;(sess as any).entryPage = s.entry_page
     sessions.set(s.session_id, sess)
@@ -295,7 +335,10 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     const view: View = { path: normalizePath(v.page_url), at, viewId: v.metadata?.view_id || null, engagedMs: null, scrollPct: null }
     sess.views.push(view)
     if (view.viewId) viewById.set(view.viewId, view)
-    if (v.user_id) sess.users.add(v.user_id)
+    if (v.user_id) {
+      sess.users.add(v.user_id)
+      sess.confirmed = true
+    }
     sess.lastAt = Math.max(sess.lastAt, at)
   }
 
@@ -317,6 +360,8 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     if (excluded.has(e.session_id)) continue
     const at = new Date(e.created_at).getTime()
     const meta = e.metadata || {}
+    const reporting = sessions.get(e.session_id)
+    if (reporting) reporting.confirmed = true
 
     if (e.event_name === 'page_engagement') {
       trackingSince = trackingSince === null ? at : Math.min(trackingSince, at)
@@ -338,6 +383,14 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
       sess.wishlists++
     }
   }
+
+  // ── Drop visits nothing confirmed (crawlers posing as browsers) ──
+  let unconfirmed = 0
+  sessions.forEach((sess, id) => {
+    if (sess.confirmed) return
+    unconfirmed++
+    sessions.delete(id)
+  })
 
   // ── Attribute account creations to the visit they happened in ──
   const sessionsByUser = new Map<string, Session[]>()
@@ -604,6 +657,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
       wishlistClicks: list.filter((s) => s.wishlists > 0).length,
       returningVisitorRate: pct(returningVisitors, visitorDays.size),
     },
+    excluded: { bots: botSessions.size, staff: staffSessions.size, unconfirmed },
     funnel,
     signupMethods: Array.from(signupMethods.entries())
       .map(([method, signups]) => ({ method, signups }))

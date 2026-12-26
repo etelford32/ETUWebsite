@@ -204,7 +204,7 @@ export default function EngagementPage() {
               Engagement &amp; Sign-up Funnel
             </h1>
             <p className="text-slate-400 mt-1 text-sm">
-              Bounce, exit pages, time on page and where visitors drop out before creating an account. Bots and staff excluded.
+              Bounce, exit pages, time on page and where visitors drop out before creating an account. Only visits by people are counted.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -253,6 +253,16 @@ export default function EngagementPage() {
               note={`${data!.retention.returned} of ${data!.retention.returnedEligible} visited again ≥ 1 day later`}
             />
           </div>
+        )}
+
+        {data && (
+          <p className="text-sm text-slate-400">
+            Not counted: <span className="text-slate-200 tabular-nums">{data.excluded.bots.toLocaleString()}</span> known bots,{' '}
+            <span className="text-slate-200 tabular-nums">{data.excluded.unconfirmed.toLocaleString()}</span> likely bots (loaded a page but
+            never reported time, a click or leaving) and{' '}
+            <span className="text-slate-200 tabular-nums">{data.excluded.staff.toLocaleString()}</span> staff visits, including logged-out
+            visits on a browser staff have signed in on.
+          </p>
         )}
 
         {data && (
