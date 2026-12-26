@@ -19,6 +19,7 @@ const useIsomorphicLayoutEffect =
 // Everything under the "Game" menu, desktop and mobile.
 const GAME_LINKS = [
   { href: "/bosses", label: "Bosses" },
+  { href: "/bestiary", label: "Bestiary" },
   { href: "/zones", label: "Zones" },
   { href: "/ship-designer", label: "Ship Designer" },
   { href: "/audio", label: "Soundtrack" },

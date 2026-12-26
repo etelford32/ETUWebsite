@@ -5,6 +5,7 @@ import { validateCSRFFromRequest } from '@/lib/csrf'
 import { checkRateLimit } from '@/lib/ratelimit'
 import { recordAuthEvent } from '@/lib/authEvents'
 import { verifyOwnership } from '@/lib/steamOwnership'
+import { moveBestiary } from '@/lib/bestiary/store'
 import {
   STEAM_MERGE_COOKIE,
   STEAM_MERGE_COOKIE_OPTIONS,
@@ -149,8 +150,16 @@ export async function POST(request: NextRequest) {
     // AUDIO-01 migration isn't applied: there is no audio data to move or
     // lose, and the merge finishes exactly as it did before AUDIO-01.
     const audioNotInstalled = audioError?.code === 'PGRST202' || audioError?.code === '42883'
-    const keepShell = !!audioError && !audioNotInstalled
+    let keepShell = !!audioError && !audioNotInstalled
     if (keepShell) console.error('Steam merge: audio library move failed; keeping the merged account:', audioError)
+
+    // BESTIARY-01: so does everything they have scanned, on the same terms.
+    try {
+      await moveBestiary(offer.sourceUserId, session.userId)
+    } catch (bestiaryError) {
+      keepShell = true
+      console.error('Steam merge: bestiary move failed; keeping the merged account:', bestiaryError)
+    }
 
     // The Steam-only account is now an empty shell (status 'deleted', no
     // Steam ID). Removing its auth user also ends any game session on it;
