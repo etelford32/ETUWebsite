@@ -22,7 +22,7 @@ const PAGE_SIZE = 1000
 // Crawlers, link unfurlers and uptime checkers run our client JS too.
 export const BOT_UA = /bot|spider|crawl|slurp|headless|lighthouse|preview|facebookexternalhit|^google$|python|curl|wget|monitor|dataprovider|claude\//i
 
-/** Events only sent by the page's own scripts; any of them confirms a visit. */
+/** Events sent by the page's own scripts. All but PASSIVE_EVENTS confirm a visit. */
 export const CLIENT_EVENTS = [
   'page_engagement',
   'outbound_click',
@@ -36,7 +36,13 @@ export const CLIENT_EVENTS = [
   'signup_error',
   'signup_complete',
   'auth_provider_click',
+  'trailer_view',
+  'trailer_play',
+  'trailer_progress',
 ]
+
+/** Sent without the visitor doing anything: a crawler with a tall window sends them too. */
+const PASSIVE_EVENTS = new Set(['trailer_view'])
 
 /** Page through a query past PostgREST's 1000-row response cap. */
 export async function fetchAll<T>(build: (from: number, to: number) => any): Promise<T[]> {
@@ -125,7 +131,7 @@ export function classifyVisits(sessions: any[], views: any[], events: any[], sta
   }
   for (const e of events) {
     if (isStaff(e)) staffVisits.add(e.session_id)
-    confirmed.add(e.session_id)
+    if (!PASSIVE_EVENTS.has(e.event_name)) confirmed.add(e.session_id)
   }
 
   // A visit that is both counts once, as a bot.

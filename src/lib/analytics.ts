@@ -296,6 +296,19 @@ export function trackWishlistClick(placement: string, metadata?: Record<string, 
 }
 
 /**
+ * Trailer funnel. `trailer_view`: at least half of the player was on screen
+ * for a second. `trailer_play`: the play button was pressed. `trailer_progress`:
+ * percent 0 when the first frame plays (with the wait since the press), then
+ * each share of the video actually watched; skipping ahead doesn't count.
+ */
+export type TrailerEvent = 'trailer_view' | 'trailer_play' | 'trailer_progress'
+export const TRAILER_MILESTONES = [25, 50, 75, 95]
+
+export function trackTrailer(event: TrailerEvent, metadata: { video: string; percent?: number; wait_ms?: number }) {
+  return trackEvent(event, 'video', metadata)
+}
+
+/**
  * Steam account funnel: link started/completed, unlinked, ownership checks,
  * Steam sign-in landed. Counted on the superuser analytics console.
  */

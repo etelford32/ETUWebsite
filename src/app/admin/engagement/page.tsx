@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/Header'
-import type { EngagementReport, PageRow, SegmentRow } from '@/lib/engagementAnalytics'
+import type { EngagementReport, FunnelStep, PageRow, SegmentRow } from '@/lib/engagementAnalytics'
 
 type Range = 7 | 30 | 90
 
@@ -44,6 +44,32 @@ function Kpi({ label, value, note }: { label: string; value: string; note?: stri
       <div className="text-xs uppercase tracking-wide text-slate-400">{label}</div>
       <div className="text-2xl font-bold text-white mt-1 tabular-nums">{value}</div>
       {note && <div className="text-xs text-slate-400 mt-1">{note}</div>}
+    </div>
+  )
+}
+
+/** Bars for visits reaching each step, with the drop from the step before. */
+function Funnel({ steps }: { steps: FunnelStep[] }) {
+  const top = steps[0]?.sessions || 1
+  return (
+    <div className="space-y-2">
+      {steps.map((step, i) => {
+        const prev = i ? steps[i - 1].sessions : step.sessions
+        const drop = i && prev ? Math.round((1 - step.sessions / prev) * 100) : null
+        const share = (step.sessions / top) * 100
+        return (
+          <div key={step.key} className="grid grid-cols-[minmax(160px,260px)_1fr_120px] items-center gap-3 text-sm" title={`${step.label}: ${step.sessions} visits (${share.toFixed(1)}% of the first step)`}>
+            <div className="text-slate-300">{step.label}</div>
+            <div className="h-6 bg-slate-800/60 rounded">
+              <div className="h-6 bg-emerald-500/80 rounded-r" style={{ width: `${Math.max(share, step.sessions ? 0.5 : 0)}%` }} />
+            </div>
+            <div className="text-right tabular-nums">
+              <span className="text-white font-semibold">{step.sessions.toLocaleString()}</span>
+              {drop !== null && <span className="text-xs text-slate-400 ml-2">−{drop}%</span>}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -192,7 +218,6 @@ export default function EngagementPage() {
         : 'No time-on-page or funnel events yet in this range: they start arriving once this version is deployed. Until then, time is estimated from page views.'
       : null
   const maxDaily = Math.max(1, ...(data?.daily.map((d) => d.sessions) || [1]))
-  const funnelTop = data?.funnel[0]?.sessions || 1
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
@@ -268,25 +293,21 @@ export default function EngagementPage() {
         {data && (
           <>
             <Card title="Sign-up funnel" subtitle="Visits reaching each step. The drop-off column shows where people leave.">
-              <div className="space-y-2">
-                {data.funnel.map((step, i) => {
-                  const prev = i ? data.funnel[i - 1].sessions : step.sessions
-                  const drop = i && prev ? Math.round((1 - step.sessions / prev) * 100) : null
-                  const width = Math.max((step.sessions / funnelTop) * 100, step.sessions ? 0.5 : 0)
-                  return (
-                    <div key={step.key} className="grid grid-cols-[minmax(160px,260px)_1fr_120px] items-center gap-3 text-sm" title={`${step.label}: ${step.sessions} visits (${((step.sessions / funnelTop) * 100).toFixed(1)}% of all visits)`}>
-                      <div className="text-slate-300">{step.label}</div>
-                      <div className="h-6 bg-slate-800/60 rounded">
-                        <div className="h-6 bg-emerald-500/80 rounded-r" style={{ width: `${width}%` }} />
-                      </div>
-                      <div className="text-right tabular-nums">
-                        <span className="text-white font-semibold">{step.sessions.toLocaleString()}</span>
-                        {drop !== null && <span className="text-xs text-slate-400 ml-2">−{drop}%</span>}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
+              <Funnel steps={data.funnel} />
+            </Card>
+
+            <Card title="Trailer" subtitle="Visits reaching each step on the home page. Skipping ahead doesn't count as watching.">
+              {data.trailer.steps[0].sessions ? (
+                <>
+                  <Funnel steps={data.trailer.steps} />
+                  <p className="text-sm text-slate-400 mt-4">
+                    {data.trailer.steamAfterPlay.toLocaleString()} of {data.trailer.steps[1].sessions.toLocaleString()} visits that pressed play went on to Steam.
+                    {data.trailer.medianStartMs !== null && ` Typical wait for the video to start: ${(data.trailer.medianStartMs / 1000).toFixed(1)}s.`}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-slate-400 py-6 text-center">No trailer data yet for this range.</p>
+              )}
             </Card>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

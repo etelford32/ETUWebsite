@@ -1,6 +1,7 @@
 import { createServerClient } from './supabaseServer'
 import { classifyVisits, fetchAll, loadClientEvents, loadStaff } from './visitFilter'
 import { SITE_URL } from './siteUrl'
+import { TRAILER_MILESTONES } from './analytics'
 
 /**
  * Engagement, exit-page and sign-up funnel report for /admin/engagement.
@@ -79,6 +80,8 @@ export interface EngagementReport {
   /** Visits left out of every number above and below. */
   excluded: { bots: number; staff: number; unconfirmed: number }
   funnel: FunnelStep[]
+  /** Visits reaching each step of the trailer, and what they did after it. */
+  trailer: { steps: FunnelStep[]; medianStartMs: number | null; steamAfterPlay: number }
   signupMethods: { method: string; signups: number }[]
   providerClicks: { provider: string; mode: string; clicks: number }[]
   signupErrors: { reason: string; count: number }[]
@@ -152,6 +155,9 @@ function visitorKey(visitorId: unknown, userId: string | null, ip: string | null
   if (userId) return `u:${userId}`
   return `a:${ip || '?'}|${ua || '?'}`
 }
+
+const isSteamClick = (name: string, meta: any) =>
+  name === 'wishlist_steam' || (name === 'outbound_click' && /steampowered\.com$/.test(meta.host || ''))
 
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0)
 const round1 = (n: number) => Math.round(n * 10) / 10
@@ -301,7 +307,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     if (e.user_id) sess.users.add(e.user_id)
     sess.events.push({ name: e.event_name, at, page: normalizePath(e.page_url), meta })
     sess.lastAt = Math.max(sess.lastAt, at)
-    if (e.event_name === 'wishlist_steam' || (e.event_name === 'outbound_click' && /steampowered\.com$/.test(meta.host || ''))) {
+    if (isSteamClick(e.event_name, meta)) {
       sess.wishlists++
     }
   }
@@ -486,6 +492,37 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     { key: 'signup', label: 'Account created', sessions: list.filter((s) => s.signups > 0).length },
   ]
 
+  // ── Trailer: seen, played, watched ──
+  const watched = (percent: number) => (s: Session) =>
+    has(s, 'trailer_progress', (m) => m?.percent === percent)
+  const trailerSteps: [string, string, (s: Session) => boolean][] = [
+    // Playing it implies seeing it, even when it was pressed within the second a view takes.
+    ['view', 'Saw the trailer', (s) => has(s, 'trailer_view') || has(s, 'trailer_play')],
+    ['play', 'Pressed play', (s) => has(s, 'trailer_play')],
+    ['start', 'Video started', watched(0)],
+    ...TRAILER_MILESTONES.map((p): [string, string, (s: Session) => boolean] => [
+      `p${p}`,
+      p === 95 ? 'Watched nearly all of it' : `Watched ${p}%`,
+      watched(p),
+    ]),
+  ]
+  const startWaits: number[] = []
+  let steamAfterPlay = 0
+  for (const s of list) {
+    for (const e of s.events) {
+      const wait = Number(e.meta.wait_ms)
+      if (e.name === 'trailer_progress' && e.meta.percent === 0 && Number.isFinite(wait) && wait >= 0) startWaits.push(wait)
+    }
+    const play = s.events.find((e) => e.name === 'trailer_play')
+    if (play && s.events.some((e) => isSteamClick(e.name, e.meta) && e.at >= play.at)) steamAfterPlay++
+  }
+  startWaits.sort((a, b) => a - b)
+  const trailer = {
+    steps: trailerSteps.map(([key, label, reached]) => ({ key, label, sessions: list.filter(reached).length })),
+    medianStartMs: startWaits.length ? startWaits[Math.floor(startWaits.length / 2)] : null,
+    steamAfterPlay,
+  }
+
   const providerMap = new Map<string, number>()
   const errorMap = new Map<string, number>()
   for (const s of list) {
@@ -573,6 +610,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     },
     excluded: { bots: groups.bots.size, staff: groups.staff.size, unconfirmed: groups.unconfirmed.size },
     funnel,
+    trailer,
     signupMethods: Array.from(signupMethods.entries())
       .map(([method, signups]) => ({ method, signups }))
       .sort((a, b) => b.signups - a.signups),
