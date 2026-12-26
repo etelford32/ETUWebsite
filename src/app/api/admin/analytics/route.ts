@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabaseServer'
 import { getSessionFromRequest } from '@/lib/session'
-import { fetchAll } from '@/lib/superuserAnalytics'
+import { getEngagementReport } from '@/lib/engagementAnalytics'
+import { classifyVisits, fetchAll, loadClientEvents, loadStaff } from '@/lib/visitFilter'
 
 const STAFF_ROLES = ['admin', 'staff']
 
@@ -19,7 +20,8 @@ function classifySource(s: any): string {
   }
 }
 
-// GET /api/admin/analytics?days=7 — aggregated site analytics (staff+)
+// GET /api/admin/analytics?days=7 — aggregated site analytics (staff+).
+// Counts visits by people only, by the same rule as /admin/engagement.
 export async function GET(request: NextRequest) {
   const session = await getSessionFromRequest(request)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -34,23 +36,31 @@ export async function GET(request: NextRequest) {
 
     // Paged: PostgREST returns at most 1000 rows per request, which silently
     // capped every total on this dashboard.
-    const [sessions, pageViews] = await Promise.all([
+    const [allSessions, allPageViews, clientEvents, staff, engagement] = await Promise.all([
       fetchAll<any>((a, b) =>
         (supabase.from('user_sessions') as any)
-          .select('session_id, user_id, started_at, page_views, duration_seconds, device_type, referrer, utm_source')
+          .select('session_id, user_id, started_at, ended_at, page_views, duration_seconds, device_type, referrer, utm_source, metadata')
           .gte('started_at', since)
           .order('started_at', { ascending: false })
           .range(a, b)
       ),
       fetchAll<any>((a, b) =>
         (supabase.from('analytics_events') as any)
-          .select('page_url, created_at')
+          .select('session_id, user_id, page_url, user_agent, metadata, created_at')
           .in('event_type', ['page_view', 'pageview'])
           .gte('created_at', since)
           .order('created_at', { ascending: false })
           .range(a, b)
       ),
+      loadClientEvents(supabase, since),
+      loadStaff(supabase),
+      getEngagementReport(days),
     ])
+    const groups = classifyVisits(allSessions, allPageViews, clientEvents, staff)
+    const isPerson = (row: any) =>
+      !groups.bots.has(row.session_id) && !groups.staff.has(row.session_id) && !groups.unconfirmed.has(row.session_id)
+    const sessions = allSessions.filter(isPerson)
+    const pageViews = allPageViews.filter(isPerson)
 
     // Summary
     const uniqueUsers = new Set(sessions.map((s) => s.user_id).filter(Boolean))
@@ -60,9 +70,8 @@ export async function GET(request: NextRequest) {
       totalPageViews: pageViews.length,
       totalUsers: uniqueUsers.size,
       avgSessionDuration: sessions.length ? Math.round(totalDuration / sessions.length) : 0,
-      bounceRate: sessions.length
-        ? Math.round((sessions.filter((s) => (s.page_views || 0) <= 1).length / sessions.length) * 100)
-        : 0,
+      // The engaged-visit definition, so this page and /admin/engagement agree.
+      bounceRate: engagement.summary.bounceRate,
     }
 
     // Time series by day

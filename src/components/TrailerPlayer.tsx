@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { TRAILER_MILESTONES, trackTrailer } from '@/lib/analytics'
 
 interface TrailerPlayerProps {
   /** The video file (path under /public). */
@@ -14,12 +15,21 @@ interface TrailerPlayerProps {
   className?: string
 }
 
+/** Seconds of the video played, counting each part once. */
+function watchedSeconds(video: HTMLVideoElement): number {
+  let total = 0
+  for (let i = 0; i < video.played.length; i++) total += video.played.end(i) - video.played.start(i)
+  return total
+}
+
 /**
  * A video that costs nothing until it is played. A `<video>` fetches its
  * poster eagerly and at full size, and `preload="metadata"` opens a
  * connection to the file, both on page load even when the player is far
  * below the fold. This shows a lazy, resized still with a play button and
  * only mounts the `<video>` on click, where it starts straight away.
+ *
+ * Reports the trailer funnel (see trackTrailer): each step once per page view.
  */
 export default function TrailerPlayer({
   src,
@@ -29,9 +39,53 @@ export default function TrailerPlayer({
   className = '',
 }: TrailerPlayerProps) {
   const [playing, setPlaying] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const pressedAt = useRef(0)
+  const sent = useRef(new Set<number>())
+  const video = src.split('/').pop() || src
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || typeof IntersectionObserver === 'undefined') return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(timer)
+        if (!entry.isIntersecting) return
+        timer = setTimeout(() => {
+          io.disconnect()
+          void trackTrailer('trailer_view', { video })
+        }, 1000)
+      },
+      { threshold: 0.5 }
+    )
+    io.observe(root)
+    return () => {
+      clearTimeout(timer)
+      io.disconnect()
+    }
+  }, [video])
+
+  const report = (percent: number, extra?: { wait_ms: number }) => {
+    if (sent.current.has(percent)) return
+    sent.current.add(percent)
+    void trackTrailer('trailer_progress', { video, percent, ...extra })
+  }
+
+  const play = () => {
+    pressedAt.current = Date.now()
+    setPlaying(true)
+    void trackTrailer('trailer_play', { video })
+  }
+
+  const onProgress = (el: HTMLVideoElement) => {
+    if (!Number.isFinite(el.duration) || el.duration <= 0) return
+    const watched = (watchedSeconds(el) / el.duration) * 100
+    for (const milestone of TRAILER_MILESTONES) if (watched >= milestone) report(milestone)
+  }
 
   return (
-    <div className={`relative bg-black ${className}`}>
+    <div ref={rootRef} className={`relative bg-black ${className}`}>
       {/* Stays underneath the video, so there is no black flash while the
           first frame arrives. */}
       <Image
@@ -48,6 +102,9 @@ export default function TrailerPlayer({
           autoPlay
           playsInline
           preload="auto"
+          onPlaying={() => report(0, { wait_ms: Date.now() - pressedAt.current })}
+          onTimeUpdate={(e) => onProgress(e.currentTarget)}
+          onEnded={(e) => onProgress(e.currentTarget)}
           className="absolute inset-0 w-full h-full object-cover"
         >
           <source src={src} type="video/mp4" />
@@ -56,7 +113,7 @@ export default function TrailerPlayer({
       ) : (
         <button
           type="button"
-          onClick={() => setPlaying(true)}
+          onClick={play}
           aria-label={label}
           className="group absolute inset-0 flex items-center justify-center bg-slate-950/20 hover:bg-slate-950/5 transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-cyan-300"
         >

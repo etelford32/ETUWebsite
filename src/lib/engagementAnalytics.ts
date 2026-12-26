@@ -1,6 +1,7 @@
 import { createServerClient } from './supabaseServer'
-import { BOT_UA, fetchAll } from './superuserAnalytics'
+import { classifyVisits, fetchAll, loadClientEvents, loadStaff } from './visitFilter'
 import { SITE_URL } from './siteUrl'
+import { TRAILER_MILESTONES } from './analytics'
 
 /**
  * Engagement, exit-page and sign-up funnel report for /admin/engagement.
@@ -17,30 +18,15 @@ import { SITE_URL } from './siteUrl'
  *    conversion (account created / Steam wishlist click).
  *  - Bounce rate: share of sessions that were NOT engaged.
  *  - Exit page: the last page viewed in a session. Exit rate = exits / views.
- * Bots and staff/admin traffic are excluded throughout.
+ * Only visits by people are counted (visitFilter.ts); the rest are reported
+ * in `excluded`.
  */
 
-const STAFF_ROLES = ['admin', 'staff', 'moderator']
 const ENGAGED_SECONDS = 10
 /** One page view can't count for more than this (tab left open). */
 const MAX_VIEW_MS = 30 * 60 * 1000
 const SIGNUP_ATTRIBUTION_MS = 30 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
-
-const CLIENT_EVENTS = [
-  'page_engagement',
-  'outbound_click',
-  'auth_cta_click',
-  'cta_click',
-  'wishlist_steam',
-  'demo_signup_click',
-  'signup_view',
-  'signup_form_start',
-  'signup_submit',
-  'signup_error',
-  'signup_complete',
-  'auth_provider_click',
-]
 
 // ─── Output shape ────────────────────────────────────────────────────────────
 
@@ -91,7 +77,11 @@ export interface EngagementReport {
     wishlistClicks: number
     returningVisitorRate: number
   }
+  /** Visits left out of every number above and below. */
+  excluded: { bots: number; staff: number; unconfirmed: number }
   funnel: FunnelStep[]
+  /** Visits reaching each step of the trailer, and what they did after it. */
+  trailer: { steps: FunnelStep[]; medianStartMs: number | null; steamAfterPlay: number }
   signupMethods: { method: string; signups: number }[]
   providerClicks: { provider: string; mode: string; clicks: number }[]
   signupErrors: { reason: string; count: number }[]
@@ -166,6 +156,9 @@ function visitorKey(visitorId: unknown, userId: string | null, ip: string | null
   return `a:${ip || '?'}|${ua || '?'}`
 }
 
+const isSteamClick = (name: string, meta: any) =>
+  name === 'wishlist_steam' || (name === 'outbound_click' && /steampowered\.com$/.test(meta.host || ''))
+
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0)
 const round1 = (n: number) => Math.round(n * 10) / 10
 
@@ -214,14 +207,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
         .order('created_at', { ascending: true })
         .range(a, b)
     ),
-    fetchAll<any>((a, b) =>
-      (supabase.from('analytics_events') as any)
-        .select('session_id, user_id, event_name, page_url, metadata, created_at')
-        .in('event_name', CLIENT_EVENTS)
-        .gte('created_at', since)
-        .order('created_at', { ascending: true })
-        .range(a, b)
-    ),
+    loadClientEvents(supabase, since),
     fetchAll<any>((a, b) =>
       (supabase.from('auth_events') as any)
         .select('user_id, method, created_at')
@@ -230,28 +216,15 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
         .order('created_at', { ascending: true })
         .range(a, b)
     ),
-    fetchAll<any>((a, b) =>
-      (supabase.from('profiles') as any)
-        .select('id')
-        .or(`role.in.(${STAFF_ROLES.join(',')}),is_superuser.eq.true`)
-        .order('id', { ascending: true })
-        .range(a, b)
-    ),
+    loadStaff(supabase),
   ])
 
-  const staffIds = new Set<string>(staff.map((p: any) => p.id))
+  const staffIds = staff.ids
 
-  // ── Exclude bots and staff ──
+  // ── Keep only visits by people ──
+  const groups = classifyVisits(rawSessions, rawViews, rawEvents, staff)
   const excluded = new Set<string>()
-  for (const s of rawSessions) {
-    if (BOT_UA.test(s.metadata?.user_agent || '') || (s.user_id && staffIds.has(s.user_id))) excluded.add(s.session_id)
-  }
-  for (const v of rawViews) {
-    if (BOT_UA.test(v.user_agent || '') || (v.user_id && staffIds.has(v.user_id))) excluded.add(v.session_id)
-  }
-  for (const e of rawEvents) {
-    if (e.user_id && staffIds.has(e.user_id)) excluded.add(e.session_id)
-  }
+  for (const group of [groups.bots, groups.staff, groups.unconfirmed]) group.forEach((id) => excluded.add(id))
 
   // ── Build sessions ──
   const sessions = new Map<string, Session>()
@@ -334,7 +307,7 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     if (e.user_id) sess.users.add(e.user_id)
     sess.events.push({ name: e.event_name, at, page: normalizePath(e.page_url), meta })
     sess.lastAt = Math.max(sess.lastAt, at)
-    if (e.event_name === 'wishlist_steam' || (e.event_name === 'outbound_click' && /steampowered\.com$/.test(meta.host || ''))) {
+    if (isSteamClick(e.event_name, meta)) {
       sess.wishlists++
     }
   }
@@ -519,6 +492,37 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
     { key: 'signup', label: 'Account created', sessions: list.filter((s) => s.signups > 0).length },
   ]
 
+  // ── Trailer: seen, played, watched ──
+  const watched = (percent: number) => (s: Session) =>
+    has(s, 'trailer_progress', (m) => m?.percent === percent)
+  const trailerSteps: [string, string, (s: Session) => boolean][] = [
+    // Playing it implies seeing it, even when it was pressed within the second a view takes.
+    ['view', 'Saw the trailer', (s) => has(s, 'trailer_view') || has(s, 'trailer_play')],
+    ['play', 'Pressed play', (s) => has(s, 'trailer_play')],
+    ['start', 'Video started', watched(0)],
+    ...TRAILER_MILESTONES.map((p): [string, string, (s: Session) => boolean] => [
+      `p${p}`,
+      p === 95 ? 'Watched nearly all of it' : `Watched ${p}%`,
+      watched(p),
+    ]),
+  ]
+  const startWaits: number[] = []
+  let steamAfterPlay = 0
+  for (const s of list) {
+    for (const e of s.events) {
+      const wait = Number(e.meta.wait_ms)
+      if (e.name === 'trailer_progress' && e.meta.percent === 0 && Number.isFinite(wait) && wait >= 0) startWaits.push(wait)
+    }
+    const play = s.events.find((e) => e.name === 'trailer_play')
+    if (play && s.events.some((e) => isSteamClick(e.name, e.meta) && e.at >= play.at)) steamAfterPlay++
+  }
+  startWaits.sort((a, b) => a - b)
+  const trailer = {
+    steps: trailerSteps.map(([key, label, reached]) => ({ key, label, sessions: list.filter(reached).length })),
+    medianStartMs: startWaits.length ? startWaits[Math.floor(startWaits.length / 2)] : null,
+    steamAfterPlay,
+  }
+
   const providerMap = new Map<string, number>()
   const errorMap = new Map<string, number>()
   for (const s of list) {
@@ -604,7 +608,9 @@ export async function getEngagementReport(days: number): Promise<EngagementRepor
       wishlistClicks: list.filter((s) => s.wishlists > 0).length,
       returningVisitorRate: pct(returningVisitors, visitorDays.size),
     },
+    excluded: { bots: groups.bots.size, staff: groups.staff.size, unconfirmed: groups.unconfirmed.size },
     funnel,
+    trailer,
     signupMethods: Array.from(signupMethods.entries())
       .map(([method, signups]) => ({ method, signups }))
       .sort((a, b) => b.signups - a.signups),
