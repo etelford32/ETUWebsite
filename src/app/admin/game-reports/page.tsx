@@ -49,6 +49,16 @@ interface CrashGroup {
   latest_report_id: string
 }
 
+interface AnalyticsCrash {
+  fingerprint: string
+  error: string | null
+  where: string | null
+  events: number
+  installs: number
+  versions: string[] | null
+  last_seen: string
+}
+
 interface SurveyRow {
   game_version: string | null
   build: number | null
@@ -88,6 +98,7 @@ export default function AdminGameReportsPage() {
   const [tab, setTab] = useState<Tab>('problems')
   const [reports, setReports] = useState<GameReport[]>([])
   const [groups, setGroups] = useState<CrashGroup[]>([])
+  const [analytics, setAnalytics] = useState<AnalyticsCrash[] | null>(null)
   const [survey, setSurvey] = useState<SurveyRow[]>([])
   const [statusFilter, setStatusFilter] = useState('all')
   const [selected, setSelected] = useState<GameReport | null>(null)
@@ -122,6 +133,7 @@ export default function AdminGameReportsPage() {
       setReports(data.reports || [])
       setGroups(data.crash_groups || [])
       setSurvey(data.survey || [])
+      setAnalytics(data.analytics_crashes ?? null)
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -148,6 +160,8 @@ export default function AdminGameReportsPage() {
     }
   }
 
+  const ready = !loading && !error
+
   const problems = useMemo(
     () => reports.filter(r => r.kind === 'problem' && (statusFilter === 'all' || r.status === statusFilter)),
     [reports, statusFilter]
@@ -172,7 +186,7 @@ export default function AdminGameReportsPage() {
     if (r) setSelected(r)
   }
 
-  const tabButton = (id: Tab, label: string, count: number) => (
+  const tabButton = (id: Tab, label: string, count?: number) => (
     <button
       key={id}
       onClick={() => setTab(id)}
@@ -180,7 +194,7 @@ export default function AdminGameReportsPage() {
         tab === id ? 'bg-purple-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
       }`}
     >
-      {label} <span className="opacity-70">({count})</span>
+      {label} {count !== undefined && <span className="opacity-70">({count})</span>}
     </button>
   )
 
@@ -195,7 +209,7 @@ export default function AdminGameReportsPage() {
             </Link>
             <h1 className="text-3xl font-bold text-white mt-1">Game Reports</h1>
             <p className="text-slate-400 text-sm">
-              Bug reports from F1, crash reports, and game over survey answers sent from the game.
+              Review submitted bug reports, crash activity, and game-over surveys.
             </p>
           </div>
           <button
@@ -207,15 +221,15 @@ export default function AdminGameReportsPage() {
           </button>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 mb-6">
+        {ready && <div className="flex gap-3 overflow-x-auto pb-2 mb-6">
           {tabButton('problems', 'Bug reports', reports.filter(r => r.kind === 'problem').length)}
-          {tabButton('crashes', 'Crashes', groups.length)}
+          {tabButton('crashes', 'Crashes')}
           {tabButton('survey', 'Survey', surveyTotals.responses)}
-        </div>
+        </div>}
 
-        {error && <div className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300">{error}</div>}
+        {error && <div role="alert" className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300">{error}</div>}
 
-        {tab === 'problems' && (
+        {ready && tab === 'problems' && (
           <section>
             <div className="mb-4">
               <select
@@ -232,7 +246,7 @@ export default function AdminGameReportsPage() {
               </select>
             </div>
             {problems.length === 0 ? (
-              <p className="text-slate-500">{loading ? 'Loading…' : 'No bug reports yet.'}</p>
+              <p className="text-slate-500">No bug reports yet.</p>
             ) : (
               <ul className="space-y-2">
                 {problems.map(r => (
@@ -256,11 +270,35 @@ export default function AdminGameReportsPage() {
           </section>
         )}
 
-        {tab === 'crashes' && (
+        {ready && tab === 'crashes' && (
           <section className="overflow-x-auto">
+            <h2 className="text-lg font-semibold text-white mb-1">Game crash analytics</h2>
+            <p className="text-sm text-slate-400 mb-4">Consented game events grouped by crash fingerprint. Showing the latest 200 groups.</p>
+            {analytics === null ? (
+              <p role="alert" className="text-amber-300">Crash analytics could not be loaded. Use Refresh to try again.</p>
+            ) : analytics.length === 0 ? (
+              <p className="text-slate-400">No crash events received yet.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="text-left text-slate-400">
+                  <tr>{['Error', 'Location', 'Events', 'Installs', 'Versions', 'Last seen'].map(label => <th key={label} className="py-2 pr-4">{label}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {analytics.map(crash => (
+                    <tr key={crash.fingerprint} className="border-t border-slate-800">
+                      <td className="py-3 pr-4 font-mono text-red-300">{crash.error || crash.fingerprint}</td>
+                      <td className="py-3 pr-4 font-mono break-all">{crash.where || '—'}</td>
+                      <td>{crash.events}</td><td>{crash.installs}</td>
+                      <td>{crash.versions?.join(', ') || '—'}</td><td>{when(crash.last_seen)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <h2 className="text-lg font-semibold text-white mt-8 mb-2">Direct crash reports</h2>
             {groups.length === 0 ? (
               <p className="text-slate-500">
-                {loading ? 'Loading…' : 'No crash reports through this route yet. Crashes the game sends as analytics events are in game_events (tools/crash_report.py in the game repo).'}
+                No direct crash reports received yet.
               </p>
             ) : (
               <table className="w-full text-sm">
@@ -295,7 +333,7 @@ export default function AdminGameReportsPage() {
           </section>
         )}
 
-        {tab === 'survey' && (
+        {ready && tab === 'survey' && (
           <section>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               {[
@@ -341,7 +379,7 @@ export default function AdminGameReportsPage() {
                   ))}
                 </tbody>
               </table>
-              {survey.length === 0 && !loading && <p className="text-slate-500 mt-4">No survey answers yet.</p>}
+              {survey.length === 0 && <p className="text-slate-500 mt-4">No survey answers yet.</p>}
             </div>
           </section>
         )}
