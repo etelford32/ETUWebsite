@@ -437,3 +437,92 @@ Storage: `public.game_reports` (service role only). Staff read them at
 **/admin/game-reports**: bug reports with status and staff notes, crashes
 grouped by fingerprint, and the survey totals per build. Migration:
 `supabase/migrations/20261201_report01_game_reports.sql`.
+
+## 11. Bestiary — `POST /api/game/bestiary`, `GET /api/game/bestiary`
+
+BESTIARY-01. Stores the signed-in player's bestiary on their account, and the
+website shows it at **/bestiary**. Status: both sides are built. The game sends
+its record from the build that carries BESTSYNC-01, and does not read it back
+yet.
+
+```
+POST /api/game/bestiary
+Authorization: Bearer <access_token>
+{
+  "ticket": "<optional: fresh GetAuthTicketForWebApi hex>",
+  "bestiary": {                            // BestiaryProgress.to_dict(), as saved
+    "schema_version": 6,
+    "scanned": {
+      "star": {
+        "catalogued": true, "name": "Main-Sequence Star", "category": "celestial",
+        "scan_count": 2, "first_scanned_at": 1798238013.3, "last_scanned_at": 1798248013.3,
+        "first_found": { "where": "Sol", "mode": "Survival" },
+        "specimens": { "sol": { "name": "Sol", "scan_count": 1, "first_scanned_at": …, "last_scanned_at": … } },
+        "facts": [["Surface", "5,772 K"]],
+        "finds": {},
+        "defeated_count": 0
+      }
+    }
+  }
+}
+```
+
+```json
+{ "ok": true, "discovered": 13, "total": 177, "synced_at": "2026-12-26T23:35:34.911Z" }
+```
+
+Send the whole record: after signing in, and after a run in which it changed.
+There is no diff to work out and no order to keep. The server merges what
+arrives into what it has:
+
+| Field | Merge |
+|---|---|
+| entries, `specimens`, `finds` | union, up to the limits below |
+| `scan_count`, `defeated_count`, a find's `count` | the higher of the two, not the sum |
+| `first_*` | the earlier; `first_found` goes with it |
+| `last_*` | the later |
+| `facts`, `name`, `category` | from the more recent scan |
+
+So an old save, a second computer or a resend can only add to the record.
+
+| Rule | |
+|---|---|
+| Whole body | ≤ 2 MB, else `413 too_large`. `sources`, `target_ids` and `imported_archive_keys` are ignored; leave them out |
+| Text | cut to 64 characters |
+| Limits | the save's own: 48 specimens, 32 finds (the most recent are kept) and 8 facts per entry |
+| Times | Unix seconds; one before 2020 or more than a day ahead is stored as unknown |
+| Bad rows | skipped, the rest is stored. So is a row whose id is over 96 characters |
+
+`GET` returns the stored record in the same shape, which
+`BestiaryProgress` loads as it is, so a fresh install can start from the
+account's:
+
+```json
+{ "ok": true, "discovered": 13, "total": 177, "synced_at": "…", "bestiary": { "schema_version": 6, "scanned": { … } } }
+```
+
+Before a first sync `scanned` is empty and `synced_at` is `null`.
+
+Errors: `400 bad_request` (drop), `401 unauthorized` (sign in again, retry
+once), `413 too_large` (drop), `429 rate_limited` (120 requests an hour per
+account; back off `retry_after` when given), `500 server_error` (retry later),
+`503 not_configured` (the migration isn't applied; retry next launch).
+
+Storage: `public.player_bestiary`, one row per player, service role only.
+Migration: `supabase/migrations/20261226_bestiary01_player_bestiary.sql`.
+Merging a Steam-only account into another (`/api/steam/merge`) moves its
+bestiary too.
+
+### 11.1 The catalog on the website
+
+`scripts/export-bestiary.py` runs the game's own bestiary code and writes
+`src/lib/bestiary/catalog.json` and `public/bestiary/*.webp`. Re-run it when
+entries, notes or icons change in the game; until then an entry the website
+doesn't know shows under "Unfiled sightings".
+
+An entry a player hasn't resolved reaches their browser as a silhouette and
+its hint, as in game. This repository is public, though, so the catalog
+itself leaves out stats and fight notes, and entries not announced yet are
+listed in the script under `WITHHELD` (by hash) and committed without a name.
+A unit new to the game is published by the next export unless its key is
+added there first.

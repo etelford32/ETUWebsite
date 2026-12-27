@@ -1,0 +1,1995 @@
+{
+ "_generated": "by scripts/export-bestiary.py from the game; do not edit by hand",
+ "source": {
+  "repository": "etelford32/ETU",
+  "commit": "752987061f60b06f3487942f3ea715488002e5fc"
+ },
+ "schema_version": 6,
+ "categories": [
+  {
+   "id": "celestial",
+   "label": "Celestial bodies"
+  },
+  {
+   "id": "anomaly",
+   "label": "Anomalies"
+  },
+  {
+   "id": "hazard",
+   "label": "Hazards"
+  },
+  {
+   "id": "station",
+   "label": "Stations"
+  },
+  {
+   "id": "worker",
+   "label": "Station crew"
+  },
+  {
+   "id": "structure",
+   "label": "Structures"
+  },
+  {
+   "id": "npc",
+   "label": "People"
+  },
+  {
+   "id": "vessel",
+   "label": "Vessels"
+  },
+  {
+   "id": "creature",
+   "label": "Creatures"
+  },
+  {
+   "id": "boss",
+   "label": "Bosses"
+  }
+ ],
+ "races": [
+  {
+   "id": "terran",
+   "label": "Terran"
+  },
+  {
+   "id": "evil_robots",
+   "label": "Mecha"
+  },
+  {
+   "id": "mycelari",
+   "label": "Mycelari"
+  },
+  {
+   "id": "wild_clans",
+   "label": "Wild"
+  },
+  {
+   "id": "crystal_consortium",
+   "label": "Crystal"
+  },
+  {
+   "id": "lumari",
+   "label": "Lumari"
+  },
+  {
+   "id": "elite",
+   "label": "Elite"
+  },
+  {
+   "id": "rogue_ai_network",
+   "label": "Rogue AI"
+  },
+  {
+   "id": "nova_cult",
+   "label": "Nova"
+  },
+  {
+   "id": "space_dwarves",
+   "label": "Dwarves"
+  },
+  {
+   "id": "cosmos",
+   "label": "Cosmos"
+  }
+ ],
+ "renamed": {
+  "arkanvil": "arkanvil_king",
+  "scout": "mecha_scout",
+  "warrior": "fungal_warrior",
+  "dwarf": "space_dwarf"
+ },
+ "unfiled": {
+  "label": "Unfiled sightings",
+  "icon": "bebc70b897775e20.webp"
+ },
+ "entries": [
+  {
+   "id": "star",
+   "name": "Main-Sequence Star",
+   "rarity": "common",
+   "notes": "A fusion furnace. Close enough to scan is close enough to burn.",
+   "category": "celestial",
+   "hint": "A blinding thermal source dominates the band.",
+   "icon": "c6ff4193503fd705.webp",
+   "silhouette": "7b8d2b4d9a750fc5.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "planet",
+   "name": "Planet",
+   "rarity": "common",
+   "notes": "A world with weather and a gravity well worth respecting.",
+   "category": "celestial",
+   "hint": "An unresolved body sits at the centre of a gravity signature.",
+   "icon": "09517098a64937a6.webp",
+   "silhouette": "2d83c12ab05db3cf.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "moon",
+   "name": "Rocky Moon",
+   "rarity": "common",
+   "notes": "A cratered satellite, tidally locked and quiet.",
+   "category": "celestial",
+   "hint": "A minor body trails a larger one.",
+   "icon": "ac7e25b78966d2f5.webp",
+   "silhouette": "3f4f89802c3eb888.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "planet_jiayar",
+   "name": "Jiayar",
+   "rarity": "rare",
+   "notes": "Frontier claim-world. Contested. Crystal Mason quarries cut in terraced rings; the robots want what is under them.",
+   "category": "celestial",
+   "hint": "A rugged, ring-scarred world on the Crystal Zone's edge pings a dwarven claim beacon.",
+   "icon": "2c25ad663a155bb8.webp",
+   "silhouette": "9343bd3ea89ecf3d.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "planet_lumaris",
+   "name": "Lumaris",
+   "rarity": "legendary",
+   "notes": "The Lumari homeworld — Cyl's people came from here. The crust split open long ago; the crystal core still holds a little light, and still calls.",
+   "category": "celestial",
+   "hint": "A broken world in the Wreckage hums on a crystal band older than the Terrans.",
+   "icon": "59f6cd5d05ac9b20.webp",
+   "silhouette": "0954870e7fb8aa04.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "ancient_crystal_lumari_wreckage",
+   "name": "Ancient Carrier Wreck",
+   "rarity": "rare",
+   "notes": "A Lumari carrier, dead for longer than the Terrans have had ships. The crystal in it still hums.",
+   "category": "celestial",
+   "hint": "A huge, cold hull drifts with a faint crystalline echo inside it.",
+   "icon": "551a3f64086dd8cd.webp",
+   "silhouette": "6dc32665c34fab02.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "terran_gas_station",
+   "name": "Terran Gas Station",
+   "rarity": "uncommon",
+   "notes": "A fuel depot with a neon sign, a long way from anywhere. It takes credits.",
+   "category": "station",
+   "hint": "A small, brightly lit platform pings a commercial beacon.",
+   "icon": "8d4c1fba00048cd7.webp",
+   "silhouette": "6f3ef1d90d64c810.webp",
+   "race": "terran"
+  },
+  {
+   "id": "asteroid",
+   "name": "Asteroid",
+   "rarity": "common",
+   "notes": "Tumbling rock. Individually dumb, collectively lethal.",
+   "category": "hazard",
+   "hint": "A dense, irregular return drifts on a ballistic track.",
+   "icon": "1aa2f1d209d404d1.webp",
+   "silhouette": "83f18a0198d927a6.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "meteor",
+   "name": "Meteor",
+   "rarity": "common",
+   "notes": "A rock in a hurry. It is already on a collision course with something.",
+   "category": "hazard",
+   "hint": "A small, fast return burns a straight line across the band.",
+   "icon": "291d86b90c3fa1b0.webp",
+   "silhouette": "0f2beee7b9810d8d.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "comet",
+   "name": "Comet",
+   "rarity": "uncommon",
+   "notes": "Dirty ice with a tail a million kilometres long. Beautiful, until it is not.",
+   "category": "hazard",
+   "hint": "Something icy trails a long, bright plume.",
+   "icon": "a03f2d5749784720.webp",
+   "silhouette": "a01abb09f6872796.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "mine",
+   "name": "Proximity Mine",
+   "rarity": "uncommon",
+   "notes": "It waits. It does exactly one thing, once, very well.",
+   "category": "hazard",
+   "hint": "A faint, patient transponder holds station.",
+   "icon": "ddc81d6deffc7743.webp",
+   "silhouette": "3bbbe7ac9aa64bc7.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "stellar_black_hole",
+   "name": "Stellar Black Hole",
+   "rarity": "rare",
+   "notes": "A collapsed star. Small enough to orbit, dense enough to regret it.",
+   "category": "anomaly",
+   "hint": "A region where the band simply goes silent.",
+   "icon": "30eb2938b907a6f6.webp",
+   "silhouette": "999e0d4b118c66bd.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "intermediate_black_hole",
+   "name": "Intermediate Black Hole",
+   "rarity": "epic",
+   "notes": "Too heavy for one star, too light for a galaxy's heart. Nobody agrees how they form.",
+   "category": "anomaly",
+   "hint": "A wide silence, and the light around it bends the wrong way.",
+   "icon": "b1ec10ea02ca4090.webp",
+   "silhouette": "de04633080a177b3.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "supermassive_black_hole",
+   "name": "Supermassive Black Hole",
+   "rarity": "legendary",
+   "notes": "A well with no floor. The map calls it stable; the crystal disagrees.",
+   "category": "anomaly",
+   "hint": "Everything on the plot leans toward one dark point.",
+   "icon": "28780689659ef199.webp",
+   "silhouette": "45d5a4c77a0d9aea.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "black_hole",
+   "name": "Black Hole",
+   "rarity": "rare",
+   "notes": "Mass with nowhere left to go. Cyl could not tell which kind before the band went quiet.",
+   "category": "anomaly",
+   "hint": "A region where the band simply goes silent.",
+   "icon": "a113c8ff4646416f.webp",
+   "silhouette": "bcb87025c894ceba.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "wormhole",
+   "name": "Wormhole",
+   "rarity": "rare",
+   "notes": "A hole with another side. Cyl can see starlight through it that belongs somewhere else.",
+   "category": "anomaly",
+   "hint": "The background stars on one patch of the plot do not match the rest.",
+   "icon": "d7ad9a770028f932.webp",
+   "silhouette": "5b1556a837e75708.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "emission_nebula",
+   "name": "Emission Nebula",
+   "rarity": "common",
+   "notes": "Gas lit from inside by young stars. It glows because it is being born.",
+   "category": "anomaly",
+   "hint": "A wash of coloured light fills a wide stretch of the band.",
+   "icon": "0d79898a87eec52a.webp",
+   "silhouette": "9c1483eb83238ca3.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "reflection_nebula",
+   "name": "Reflection Nebula",
+   "rarity": "common",
+   "notes": "Dust that shines with borrowed starlight, usually blue.",
+   "category": "anomaly",
+   "hint": "A soft blue haze catches the light of something nearby.",
+   "icon": "48f153e45c4d7aa1.webp",
+   "silhouette": "14a3a9c273fdd84c.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "dark_nebula",
+   "name": "Dark Nebula",
+   "rarity": "uncommon",
+   "notes": "Dust thick enough to swallow the stars behind it. Sensors go soft in there.",
+   "category": "anomaly",
+   "hint": "A patch of the sky is missing its stars.",
+   "icon": "c862e8be30435376.webp",
+   "silhouette": "339849b180f0e671.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "planetary_nebula",
+   "name": "Planetary Nebula",
+   "rarity": "uncommon",
+   "notes": "A dying star's last breath, blown into a shell. Nothing to do with planets.",
+   "category": "anomaly",
+   "hint": "A thin glowing ring hangs around a small, hot point.",
+   "icon": "6e70732a5686a8a2.webp",
+   "silhouette": "53f6ecc604594ffe.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "supernova_remnant",
+   "name": "Supernova Remnant",
+   "rarity": "rare",
+   "notes": "The wreckage of a star that exploded. The shock front is still moving.",
+   "category": "anomaly",
+   "hint": "Torn filaments of hot gas spread outward from an empty centre.",
+   "icon": "349f33f4a8fb4376.webp",
+   "silhouette": "ffc7e852742770a6.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "nebula",
+   "name": "Nebula",
+   "rarity": "common",
+   "notes": "A cloud of gas and dust, light-years across.",
+   "category": "anomaly",
+   "hint": "A diffuse cloud blurs the band.",
+   "icon": "a88ca1b26c44c080.webp",
+   "silhouette": "834b84ffe4d1240c.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "asteroid_field",
+   "name": "Asteroid Field",
+   "rarity": "common",
+   "notes": "Thousands of rocks sharing an orbit and a bad attitude.",
+   "category": "hazard",
+   "hint": "The plot fills with small, dense returns.",
+   "icon": "f5e4a3919f01ad23.webp",
+   "silhouette": "3d2179f9e7d4b658.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "star_field",
+   "name": "Star Field",
+   "rarity": "common",
+   "notes": "A dense scatter of stars. Good for navigation, bad for hiding.",
+   "category": "celestial",
+   "hint": "Many bright points crowd one region of the sky.",
+   "icon": "325deb9b4c1b16cd.webp",
+   "silhouette": "0656d52923298f79.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "black_hole_field",
+   "name": "Black Hole Field",
+   "rarity": "epic",
+   "notes": "More than one well, close enough to argue. Paths through here are not straight.",
+   "category": "anomaly",
+   "hint": "Several silent regions pull on each other.",
+   "icon": "99c08a858d3334a9.webp",
+   "silhouette": "7128376eea652bd8.webp",
+   "race": "cosmos"
+  },
+  {
+   "id": "home_station",
+   "name": "Home Station",
+   "rarity": "common",
+   "notes": "Home. Docking lights, a repair bay, and a kettle somebody always leaves on.",
+   "category": "station",
+   "hint": "A familiar transponder answers before Cyl asks.",
+   "icon": "af1ae32dfd219127.webp",
+   "silhouette": "8dbf3385464b11cc.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "medical_station",
+   "name": "Medical Station",
+   "rarity": "common",
+   "notes": "Hull patches, field surgery and very bright lights.",
+   "category": "station",
+   "hint": "A station broadcasting a red cross on every band.",
+   "icon": "16386e8ad6139b38.webp",
+   "silhouette": "6034449588c33f9c.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "trading_station",
+   "name": "Trading Station",
+   "rarity": "common",
+   "notes": "Everything has a price here, and the price moves.",
+   "category": "station",
+   "hint": "A busy station hums with cargo traffic.",
+   "icon": "7fabcf4dd1be1217.webp",
+   "silhouette": "77967671fdb8dbdc.webp",
+   "race": "terran"
+  },
+  {
+   "id": "research_station",
+   "name": "Research Station",
+   "rarity": "uncommon",
+   "notes": "Labs, sensor arrays and people who want to know what Cyl is made of.",
+   "category": "station",
+   "hint": "A station is pointing every instrument it has outward.",
+   "icon": "152a0e2e3537396b.webp",
+   "silhouette": "f15d5e1b029914f1.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "military_station",
+   "name": "Military Station",
+   "rarity": "uncommon",
+   "notes": "Gun batteries and hangar bays.",
+   "category": "station",
+   "hint": "A hardened station with a lot of hot barrels.",
+   "icon": "04b0d693c3f980e9.webp",
+   "silhouette": "04b2ee873ae3def1.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "khepri_shardmoon",
+   "name": "Khepri Shardmoon",
+   "rarity": "rare",
+   "notes": "A station grown into a moon of crystal.",
+   "category": "station",
+   "hint": "A moon with a pulse.",
+   "icon": "2f7633e0e1383044.webp",
+   "silhouette": "2a1e01800f31321a.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_wreckage",
+   "name": "Station Wreckage",
+   "rarity": "uncommon",
+   "notes": "What is left of a station after something disagreed with it.",
+   "category": "station",
+   "hint": "A broken structure tumbles, venting nothing.",
+   "icon": "50a580910c2000d1.webp",
+   "silhouette": "6dc32665c34fab02.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "space_station",
+   "name": "Space Station",
+   "rarity": "common",
+   "notes": "A crewed station of a kind Cyl has not filed yet.",
+   "category": "station",
+   "hint": "An artificial structure holds a fixed orbit.",
+   "icon": "c94c3d1434d7e123.webp",
+   "silhouette": "9aa10d667edc58a8.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "lumari_station_awake",
+   "name": "Lumari Station (awake)",
+   "rarity": "uncommon",
+   "notes": "A Lumari ring station waking: the field doubles, the crystal core turns and the spires light one by one.",
+   "category": "station",
+   "hint": "A ring of crystal spires is brightening.",
+   "icon": "182a5374c807a217.webp",
+   "silhouette": "527411c8ad24dea7.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "bills_cave",
+   "name": "Bill's Cave",
+   "rarity": "rare",
+   "notes": "The Crystal Masons' house, dug into a rock. Billybob keeps the kettle and the ledger.",
+   "category": "station",
+   "hint": "A hollowed rock answers with a mason's call sign.",
+   "icon": "7f0eb9d4ebbc9277.webp",
+   "silhouette": "1b4fd9073dda2272.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "federation_outpost",
+   "name": "Federation Outpost",
+   "rarity": "uncommon",
+   "notes": "A Terran Federation navy outpost.",
+   "category": "station",
+   "hint": "A Federation transponder squawks a patrol code.",
+   "icon": "12b1d9ad58be434e.webp",
+   "silhouette": "08f49d0b61ad2bc4.webp",
+   "race": "terran"
+  },
+  {
+   "id": "spore_dock",
+   "name": "Spore Dock",
+   "rarity": "uncommon",
+   "notes": "A living port grown from a mushroom cap.",
+   "category": "station",
+   "hint": "A ring of soft light breathes in the spore haze.",
+   "icon": "10b7de2e73a68b4e.webp",
+   "silhouette": "275a933710b1c1bf.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "starwell_shrine",
+   "name": "Starwell Shrine",
+   "rarity": "rare",
+   "notes": "An open shrine of gold arches round a caught star.",
+   "category": "station",
+   "hint": "A ring of gold arches holds a small, bright star.",
+   "icon": "e6d95af88f40ccd4.webp",
+   "silhouette": "84e82bd2e2060611.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "station_trader",
+   "name": "Station Trader",
+   "rarity": "common",
+   "notes": "A station's runner. It buys low, sells high and never stops moving.",
+   "category": "worker",
+   "hint": "A small worker shuttles between a station and its customers.",
+   "icon": "42ff8368a0ec1355.webp",
+   "silhouette": "6bf85217815a2d50.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_scout",
+   "name": "Station Scout",
+   "rarity": "common",
+   "notes": "A station's eyes. It flies out, looks, and reports home.",
+   "category": "worker",
+   "hint": "A light worker ranges away from its station.",
+   "icon": "56c487e964264cf8.webp",
+   "silhouette": "1be7c1926b698d25.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_collector",
+   "name": "Station Collector",
+   "rarity": "common",
+   "notes": "Picks up what everyone else left floating. Salvage is income.",
+   "category": "worker",
+   "hint": "A worker sweeps the debris around a station.",
+   "icon": "66d400c3247bf770.webp",
+   "silhouette": "2725ef0022dd1f3e.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_miner",
+   "name": "Station Miner",
+   "rarity": "common",
+   "notes": "Cuts ore from the nearest rock and hauls it home.",
+   "category": "worker",
+   "hint": "A worker clings to an asteroid, drilling.",
+   "icon": "9adf9762613cfa00.webp",
+   "silhouette": "1c9ae5ee9f630129.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_defender",
+   "name": "Station Defender",
+   "rarity": "uncommon",
+   "notes": "A station's guard dog: armed, loyal and short-tempered.",
+   "category": "worker",
+   "hint": "An armed worker patrols a station's perimeter.",
+   "icon": "1f8ef9a2e53e4cde.webp",
+   "silhouette": "294f5a044ac5bb8a.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_sentry_droid",
+   "name": "Sentry Droid",
+   "rarity": "uncommon",
+   "notes": "A gun on a tether.",
+   "category": "worker",
+   "hint": "A stationary worker tracks everything that moves.",
+   "icon": "96817bed9e4e0fdd.webp",
+   "silhouette": "b0121f475cdf3c3f.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_repair_droid",
+   "name": "Repair Droid",
+   "rarity": "uncommon",
+   "notes": "Welds hulls, patches plating and never complains.",
+   "category": "worker",
+   "hint": "A small worker sparks along a station's hull.",
+   "icon": "fc6acd42c7760534.webp",
+   "silhouette": "f8fb9c1400d4f9b1.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_lumari_carrier",
+   "name": "Lumari Carrier",
+   "rarity": "rare",
+   "notes": "A station's guardian.",
+   "category": "worker",
+   "hint": "A heavy cylinder hangs off a station, a violet light at its core.",
+   "icon": "2b8452a8b111f900.webp",
+   "silhouette": "a5187b2f6151f2a7.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "station_worker",
+   "name": "Station Worker",
+   "rarity": "common",
+   "notes": "One of a station's crew, of a kind Cyl has not filed yet.",
+   "category": "worker",
+   "hint": "A small worker keeps close to its station.",
+   "icon": "c5989158a5b8cd36.webp",
+   "silhouette": "2889e8332a491073.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "space_forge",
+   "name": "Space Forge",
+   "rarity": "rare",
+   "notes": "The Space Dwarves' hold, cut into a rock.",
+   "category": "structure",
+   "hint": "A hot industrial structure glows in the infrared.",
+   "icon": "cdc6fb8c7375b304.webp",
+   "silhouette": "71c5245bc0fa861b.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "mecha_factory",
+   "name": "Mecha Factory",
+   "rarity": "uncommon",
+   "notes": "It builds mechs.",
+   "category": "structure",
+   "hint": "A floating plant cycles assembly arms.",
+   "icon": "c4b548bd84f7e986.webp",
+   "silhouette": "97af8823dc00214a.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "lumari_trade_caravan",
+   "name": "Lumari Trade Caravan",
+   "rarity": "rare",
+   "notes": "A Lumari lantern-barge — a unit transport — asleep in the spores. Five crystal lattices to feed, and a Heart only a Lumari can attune.",
+   "category": "structure",
+   "hint": "Something long and pale lies overgrown in the spores, humming faintly.",
+   "icon": "9b7e4957c66268bd.webp",
+   "silhouette": "1c05bcc386027eb6.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "lumari_trade_caravan_awake",
+   "name": "Lumari Trade Caravan (awake)",
+   "rarity": "rare",
+   "notes": "The Lantern of Seven Roads, underway: its seed-pod orbs pull in what the pilot leaves, and it hauls the take to friends of the Mycelari.",
+   "category": "structure",
+   "hint": "A long ship burns crystal plumes, green orbs in tow.",
+   "icon": "487290519da057dd.webp",
+   "silhouette": "09e76faf95445f90.webp",
+   "race": "lumari"
+  },
+  {
+   "id": "robot_bastion",
+   "name": "Relay Bastion",
+   "rarity": "rare",
+   "notes": "A machine fort on a relay node.",
+   "category": "structure",
+   "hint": "A square of armour turns its guns toward the sound of your engines.",
+   "icon": "fc5577eb549fa299.webp",
+   "silhouette": "d96bbc2930d56d21.webp",
+   "race": "evil_robots"
+  },
+  {
+   "key": "49f2f1c9dfab75d4",
+   "category": "structure",
+   "hint": "A tower of the Court leans out of the dark; its lights turn like a slow drill.",
+   "icon": "8f7befd8a4fb493c.webp",
+   "silhouette": "a87366e9022928ea.webp"
+  },
+  {
+   "id": "solar_shade",
+   "name": "Solar Shade",
+   "rarity": "rare",
+   "notes": "A kite of autoforged plate orbiting a star.",
+   "category": "structure",
+   "hint": "Something dark circles a star, three lights at its corners.",
+   "icon": "c7664c2c2a4a604e.webp",
+   "silhouette": "625ac69609d57cde.webp",
+   "race": "evil_robots"
+  },
+  {
+   "key": "40ef72df5fc32952",
+   "category": "structure",
+   "hint": "A red ring circles a black hole. Something in it is watching.",
+   "icon": "b2bdf129884c2150.webp",
+   "silhouette": "005f956e99dba57d.webp"
+  },
+  {
+   "id": "fungal_substrate",
+   "name": "Fungal Substrate",
+   "rarity": "uncommon",
+   "notes": "A mushroom the size of a moonlet.",
+   "category": "structure",
+   "hint": "A warm organic mass drifts, shedding spores.",
+   "icon": "05f75547f6736ffb.webp",
+   "silhouette": "8d25c975bf714b0c.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "wildwood_hive",
+   "name": "Wildwood Hive",
+   "rarity": "uncommon",
+   "notes": "A hollow tree that ate a rock.",
+   "category": "structure",
+   "hint": "Something alive and buzzing has taken root on a drifting rock.",
+   "icon": "57dad19dbcd8369c.webp",
+   "silhouette": "2c20f32dabb47e6b.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "weapons_factory",
+   "name": "Weapons Factory",
+   "rarity": "uncommon",
+   "notes": "Ordnance by the crate.",
+   "category": "structure",
+   "hint": "A structure ships out a steady stream of crates.",
+   "icon": "4555f45f1010bcb8.webp",
+   "silhouette": "8848e4d0c9d33dbf.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "terminator_factory",
+   "name": "Terminator Factory",
+   "rarity": "rare",
+   "notes": "Every hull that leaves it is a Terminator.",
+   "category": "structure",
+   "hint": "A dark foundry broadcasts machine handshakes.",
+   "icon": "91bce62c3b4dc04d.webp",
+   "silhouette": "9c656a25c607fa99.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "crystal_mason_mining_facility",
+   "name": "Dwarven Mining Facility",
+   "rarity": "uncommon",
+   "notes": "The Crystal Masons dig deep and build to last.",
+   "category": "structure",
+   "hint": "A heavy rig is anchored into a rock, working.",
+   "icon": "463fe8f03e33773b.webp",
+   "silhouette": "dcfca9274086f7e1.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_ore_barge",
+   "name": "Dwarven Ore Barge",
+   "rarity": "uncommon",
+   "notes": "A slow, armoured hauler full of crystal ore. The Masons will want it back.",
+   "category": "structure",
+   "hint": "A low, heavy hull crawls along a supply lane.",
+   "icon": "b61ffb09b084f090.webp",
+   "silhouette": "37cfe14fd57ab4ff.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "wild_den",
+   "name": "Wild Den",
+   "rarity": "uncommon",
+   "notes": "Where the Wild sleep, heal and come back out angrier.",
+   "category": "structure",
+   "hint": "A nest of warm returns huddles in a rock.",
+   "icon": "4a32d36fbf599e42.webp",
+   "silhouette": "b80a3c2d50c28fbc.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "nanobot_turret",
+   "name": "Nanobot Turret",
+   "rarity": "uncommon",
+   "notes": "A swarm that built itself a gun.",
+   "category": "structure",
+   "hint": "A small structure shimmers as if it were moving.",
+   "icon": "3d1bb58fdcd364c8.webp",
+   "silhouette": "650e52ab814c1703.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "robot_relay",
+   "name": "Robot Relay",
+   "rarity": "rare",
+   "notes": "A node in the machine network.",
+   "category": "structure",
+   "hint": "A mast repeats a signal Cyl cannot read, yet.",
+   "icon": "95103b7d6d108d9e.webp",
+   "silhouette": "41bd2db0c0ac0523.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "faction_building",
+   "name": "Faction Building",
+   "rarity": "common",
+   "notes": "A built structure flying a faction's colours.",
+   "category": "structure",
+   "hint": "An artificial structure drifts on station.",
+   "icon": "2878cd28ff1839f3.webp",
+   "silhouette": "fa61ce76d476f1e4.webp"
+  },
+  {
+   "id": "rinna",
+   "name": "Rinna (Wild Scout)",
+   "rarity": "rare",
+   "notes": "A Wild scout with sharp eyes and opinions to match.",
+   "category": "npc",
+   "hint": "A lone Wild ship watches you from a distance.",
+   "icon": "e98a16a66fcf6975.webp",
+   "silhouette": "8beedb2681321c6f.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "jerrik",
+   "name": "Jerrik (Wild Trader)",
+   "rarity": "rare",
+   "notes": "A Wild trader. He has what you need, at a price that suits him.",
+   "category": "npc",
+   "hint": "A Wild ship hails on a trade band.",
+   "icon": "dff01cf2eb486d1c.webp",
+   "silhouette": "de88d79266b27a7b.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "billybob",
+   "name": "Billybob (Mason Mentor)",
+   "rarity": "rare",
+   "notes": "A Crystal Mason veteran who has seen everything and explains it slowly.",
+   "category": "npc",
+   "hint": "A Mason ship idles nearby, waiting for someone to talk to.",
+   "icon": "f55fad0e196e89c1.webp",
+   "silhouette": "e1b7d0498246c2be.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "billybob_big_betsy",
+   "name": "Big Betsy (Billybob's Mining Suit)",
+   "rarity": "rare",
+   "notes": "A walking mining suit: a Lumari crystal core Billybob found, in a dwarven bronze frame. A drill on one arm, a robot-breaker on the other.",
+   "category": "npc",
+   "hint": "Heavy footfalls, a drill spinning up, and a crystal hum older than this planet.",
+   "icon": "2243c72890a2f526.webp",
+   "silhouette": "0fc16221d8b63054.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "wild_ape_trader",
+   "name": "Wild Ape Trader",
+   "rarity": "uncommon",
+   "notes": "A Wild merchant. Haggle hard; it respects that.",
+   "category": "npc",
+   "hint": "A cargo-heavy Wild ship idles on a trade band.",
+   "icon": "e7a89a3dd889b092.webp",
+   "silhouette": "e47deabec765eea0.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_otter_trader",
+   "name": "Riverlight Otter",
+   "rarity": "uncommon",
+   "notes": "A Free Trader's twin-hulled skiff, running ice and repair stores. It enjoys a haggle.",
+   "category": "npc",
+   "hint": "A quick little skiff skips along a trade band.",
+   "icon": "686771c02fec8147.webp",
+   "silhouette": "64cf9792bad2a40c.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_raccoon_trader",
+   "name": "Ringtail Salvager",
+   "rarity": "uncommon",
+   "notes": "A Free Trader who buys the junk nobody else will. Some deals are bargains.",
+   "category": "npc",
+   "hint": "A patchwork hauler picks through the debris.",
+   "icon": "8be158ce5c8b87ee.webp",
+   "silhouette": "c6a5fb7081ff79c6.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_tortoise_trader",
+   "name": "Shellback Hauler",
+   "rarity": "uncommon",
+   "notes": "A Wild Loyalist freighter, domed and ancient. Never haggles; never needs to.",
+   "category": "npc",
+   "hint": "Something huge and slow crosses the lane.",
+   "icon": "8b96e99fca2cb22a.webp",
+   "silhouette": "087d38803b87eb86.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_magpie_trader",
+   "name": "Glintwing Collector",
+   "rarity": "uncommon",
+   "notes": "A Free Trader who pays best for anything that shines, and sells rumours.",
+   "category": "npc",
+   "hint": "A feathered courier circles anything shiny.",
+   "icon": "5e24840567ce6344.webp",
+   "silhouette": "52c803abce490226.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_fox_trader",
+   "name": "Foxglove Broker",
+   "rarity": "uncommon",
+   "notes": "A Wild Loyalist diplomat. Sells introductions, and never forgets a debt.",
+   "category": "npc",
+   "hint": "A slim yacht flies banners you do not recognise.",
+   "icon": "5a00a353d4a32ef0.webp",
+   "silhouette": "2723693c44afad19.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_pangolin_trader",
+   "name": "Burrowmark Courier",
+   "rarity": "uncommon",
+   "notes": "A Wild Loyalist courier in scale armour. The post always arrives.",
+   "category": "npc",
+   "hint": "An armoured runner curls tight as you approach.",
+   "icon": "3fa41818877f784f.webp",
+   "silhouette": "9ce4c4cb56e9e6de.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_honey_badger_trader",
+   "name": "Black Comb Runner",
+   "rarity": "uncommon",
+   "notes": "A Free Trader blockade runner. Carries what nobody should, fears nothing.",
+   "category": "npc",
+   "hint": "A low, wide hull runs without lights.",
+   "icon": "50faa7cb7fcb070b.webp",
+   "silhouette": "9147d0779879d917.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_capybara_trader",
+   "name": "Stillwater Raft",
+   "rarity": "uncommon",
+   "notes": "A Free Trader's broad raft with a little of everything, and tea.",
+   "category": "npc",
+   "hint": "A wide, calm raft drifts on the trade band.",
+   "icon": "50b05f173c5feae1.webp",
+   "silhouette": "c1099c968d033b61.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "trade_freighter",
+   "name": "Trade Freighter",
+   "rarity": "common",
+   "notes": "A slow merchant hull on a fixed route. Pirates love them.",
+   "category": "npc",
+   "hint": "A heavy hull follows a lane without deviating.",
+   "icon": "8f51411a6f40b08e.webp",
+   "silhouette": "ad76374fc05efd8d.webp",
+   "race": "terran"
+  },
+  {
+   "id": "space_dwarf",
+   "name": "Space Dwarf",
+   "rarity": "uncommon",
+   "notes": "Small, stubborn and well armed.",
+   "category": "npc",
+   "hint": "A small, sturdy return keeps to itself.",
+   "icon": "08be114be0f43009.webp",
+   "silhouette": "52017bdfc377d045.webp",
+   "race": "space_dwarves"
+  },
+  {
+   "id": "terran_explorer",
+   "name": "Terran Explorer",
+   "rarity": "common",
+   "notes": "A survey ship. It maps what you have not, and sells the maps.",
+   "category": "vessel",
+   "hint": "A Terran transponder ranges far from any lane.",
+   "icon": "c37ae0986a466623.webp",
+   "silhouette": "90134143960c13f5.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_miner",
+   "name": "Terran Miner",
+   "rarity": "common",
+   "notes": "Industrial and unarmed. It wants ore, not trouble.",
+   "category": "vessel",
+   "hint": "A Terran hull is cutting into a rock.",
+   "icon": "5b2fb8f30210a8be.webp",
+   "silhouette": "3c334dc8e4bf80a9.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_transport",
+   "name": "Terran Transport",
+   "rarity": "common",
+   "notes": "A cargo hauler with a deadline and an escort it cannot afford.",
+   "category": "vessel",
+   "hint": "A Terran hauler runs a supply lane.",
+   "icon": "9ea586161a77bc7c.webp",
+   "silhouette": "7a8d655efe4af94e.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_defender",
+   "name": "Terran Defender",
+   "rarity": "common",
+   "notes": "Terran picket ship.",
+   "category": "vessel",
+   "hint": "A Terran warship holds a defensive orbit.",
+   "icon": "575d0ad9abd74f06.webp",
+   "silhouette": "ab878278800418bc.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_colony_ship",
+   "name": "Terran Colony Ship",
+   "rarity": "uncommon",
+   "notes": "Ten thousand sleepers and one very determined captain.",
+   "category": "vessel",
+   "hint": "A vast, slow Terran hull carries a lot of life signs.",
+   "icon": "897d8e403f9f23c1.webp",
+   "silhouette": "e3aff254b90bcdc9.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_raider",
+   "name": "Terran Raider",
+   "rarity": "common",
+   "notes": "A pirate with a Terran hull and no Terran rules.",
+   "category": "vessel",
+   "hint": "A Terran ship has its transponder switched off.",
+   "icon": "1f980c6206455c77.webp",
+   "silhouette": "2d081b92b6c1d253.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_prophet",
+   "name": "Terran Prophet",
+   "rarity": "uncommon",
+   "notes": "A chapel ship, unhurried, and the reason the Federation's wounded fly home.",
+   "category": "vessel",
+   "hint": "A warm, steady signal is threading between Terran returns.",
+   "icon": "0ce191d07798b20e.webp",
+   "silhouette": "1f7357f00f71e8fc.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_robed_prophet",
+   "name": "Terran Robed Prophet",
+   "rarity": "uncommon",
+   "notes": "Robed, haloed, palms lit, and flying with the fighters.",
+   "category": "vessel",
+   "hint": "A Terran return is answering every hit on its wing with a pulse of light.",
+   "icon": "20fe81cc07f947b1.webp",
+   "silhouette": "f3110c92de205eeb.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_fightership",
+   "name": "Terran Fightership",
+   "rarity": "common",
+   "notes": "A Federation line fighter.",
+   "category": "vessel",
+   "hint": "Two fast Terran returns are holding a wide orbit at gun range.",
+   "icon": "e5427c1335b9f835.webp",
+   "silhouette": "587996a9c7a85637.webp",
+   "race": "terran"
+  },
+  {
+   "id": "terran_worker",
+   "name": "Terran Worker",
+   "rarity": "common",
+   "notes": "A yard tug with two arms and a repair ring.",
+   "category": "vessel",
+   "hint": "A small Terran return is holding station beside a damaged hull.",
+   "icon": "da068fafe6787476.webp",
+   "silhouette": "9b84b12d837012a9.webp",
+   "race": "terran"
+  },
+  {
+   "id": "fungal_warrior",
+   "name": "Fungal Warrior",
+   "rarity": "common",
+   "notes": "The Mycelari front line: armour that grows back.",
+   "category": "creature",
+   "hint": "Something organic moves in formation.",
+   "icon": "d932fee81168eae8.webp",
+   "silhouette": "3d3dded1a10d0513.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "fungal_grunt",
+   "name": "Fungal Grunt",
+   "rarity": "uncommon",
+   "notes": "A walking bunker under a crimson cap.",
+   "category": "creature",
+   "hint": "A heavy organic return is closing slowly, and it is gurgling.",
+   "icon": "49822c5a7f6bbea8.webp",
+   "silhouette": "dac111adf34adefe.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "hyphae_healer",
+   "name": "Hyphae Healer",
+   "rarity": "common",
+   "notes": "It knits its allies back together.",
+   "category": "creature",
+   "hint": "A soft glow pulses between nearby organic returns.",
+   "icon": "b60577cbdd6bba97.webp",
+   "silhouette": "064148db8a25ed79.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "hyphae_elder",
+   "name": "Hyphae Elder",
+   "rarity": "uncommon",
+   "notes": "Old, slow and very hard to kill.",
+   "category": "creature",
+   "hint": "A large organic return anchors a cluster of smaller ones.",
+   "icon": "68b8c9f58e81108d.webp",
+   "silhouette": "17088eab3beb440e.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "cordyceps_invader",
+   "name": "Cordyceps Invader",
+   "rarity": "uncommon",
+   "notes": "It does not kill its prey.",
+   "category": "creature",
+   "hint": "A ship nearby is moving as if something else were flying it.",
+   "icon": "0ae0f792e4196758.webp",
+   "silhouette": "e9dc34a0e1468210.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "mushroom_miner",
+   "name": "Mushroom Miner",
+   "rarity": "common",
+   "notes": "A little morel with a mining laser.",
+   "category": "creature",
+   "hint": "Small organic returns are cutting rock near a substrate.",
+   "icon": "135d82d961285d72.webp",
+   "silhouette": "6353ddb11b00f822.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "sporespine_bomber",
+   "name": "Sporespine Bomber",
+   "rarity": "uncommon",
+   "notes": "A living bomber that seeds the field with spores.",
+   "category": "creature",
+   "hint": "A spined organic hull trails a cloud of particles.",
+   "icon": "64893d02ffa0adb6.webp",
+   "silhouette": "fd31a2444236c625.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "fungal_ray",
+   "name": "Fungal Ray",
+   "rarity": "rare",
+   "notes": "A capital ship grown as a manta.",
+   "category": "creature",
+   "hint": "A huge, slow organic return banks overhead and leaves a glittering wake.",
+   "icon": "158eab65f76de075.webp",
+   "silhouette": "6188fffe862e808a.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "mecha_scout",
+   "name": "Mecha Scout",
+   "rarity": "common",
+   "notes": "Eyes for something bigger.",
+   "category": "vessel",
+   "hint": "A light, evasive contact juking on the edge of range.",
+   "icon": "bbaca748bce33fcc.webp",
+   "silhouette": "89eb668cd95cc298.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "mini_mecha",
+   "name": "Mini Mecha",
+   "rarity": "common",
+   "notes": "Small, fast and never alone.",
+   "category": "vessel",
+   "hint": "Many small returns move as one shoal.",
+   "icon": "97af39f49f56715f.webp",
+   "silhouette": "bb04a4e81299a1e0.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "mecha_medic",
+   "name": "Mecha Medic",
+   "rarity": "common",
+   "notes": "A field repair unit.",
+   "category": "vessel",
+   "hint": "A machine return keeps stopping beside damaged ones.",
+   "icon": "26360596d8b3929f.webp",
+   "silhouette": "12dfa80afe52eba0.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "mecha_predator",
+   "name": "Mecha Predator",
+   "rarity": "uncommon",
+   "notes": "It hunts.",
+   "category": "vessel",
+   "hint": "A machine return is stalking something.",
+   "icon": "7f7adaf3e703567f.webp",
+   "silhouette": "a1054ced0e265993.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "assault_mecha",
+   "name": "Assault Mecha",
+   "rarity": "uncommon",
+   "notes": "Rails and plasma on legs.",
+   "category": "vessel",
+   "hint": "A heavy machine return advances without cover.",
+   "icon": "a77a65fc6e7ba989.webp",
+   "silhouette": "6ed64937c42dbcd4.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "terminator",
+   "name": "Terminator",
+   "rarity": "rare",
+   "notes": "A capital-class killer with point defence and no off switch.",
+   "category": "vessel",
+   "hint": "A heavy machine return shoots down everything you throw at it.",
+   "icon": "013e164cd9b5eb1d.webp",
+   "silhouette": "4fa343593f929be7.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "crystal_mason_worker",
+   "name": "Dwarven Worker",
+   "rarity": "common",
+   "notes": "A Crystal Mason labourer. It cuts crystal and minds its own business.",
+   "category": "vessel",
+   "hint": "A sturdy little hull works a crystal seam.",
+   "icon": "345bc4d7be62975e.webp",
+   "silhouette": "81d2f588c030aab2.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_sniper",
+   "name": "Dwarven Sniper",
+   "rarity": "uncommon",
+   "notes": "Long rifle, patient trigger finger.",
+   "category": "vessel",
+   "hint": "Something sturdy is holding very still at long range.",
+   "icon": "31465968b856d0a5.webp",
+   "silhouette": "140b3eb2c799be17.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_soldier",
+   "name": "Dwarven Scout",
+   "rarity": "common",
+   "notes": "The marine's hull stripped for speed.",
+   "category": "vessel",
+   "hint": "A lean, fast Mason hull ranges ahead of the line.",
+   "icon": "0ab3ef4dfc8be1a5.webp",
+   "silhouette": "da045ebfc1469c54.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_marine",
+   "name": "Dwarven Marine",
+   "rarity": "common",
+   "notes": "Mason infantry in a hull.",
+   "category": "vessel",
+   "hint": "A squad of sturdy hulls moves in a tight block.",
+   "icon": "2ffa133bbc7eac82.webp",
+   "silhouette": "2527284bd2dec994.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_priest",
+   "name": "Crystal Priest",
+   "rarity": "uncommon",
+   "notes": "It speaks to the crystal, and the crystal answers.",
+   "category": "vessel",
+   "hint": "A Mason hull glows with the same light as the crystal.",
+   "icon": "dc880263ff26ee84.webp",
+   "silhouette": "49d63d75c2157fc9.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_demolition",
+   "name": "Dwarven Demo",
+   "rarity": "uncommon",
+   "notes": "Explosives expert.",
+   "category": "vessel",
+   "hint": "A Mason hull carrying something unstable.",
+   "icon": "22c5f23e1651b899.webp",
+   "silhouette": "d989af37fa111378.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_tank",
+   "name": "Dwarven Tank",
+   "rarity": "uncommon",
+   "notes": "Armour first, questions later.",
+   "category": "vessel",
+   "hint": "A slab of Mason plating rolls forward.",
+   "icon": "2c74c426e7bea44c.webp",
+   "silhouette": "7b66d49fc824b986.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_mason_berserker",
+   "name": "Dwarven Berserker",
+   "rarity": "rare",
+   "notes": "A marine forged heavy and painted for war.",
+   "category": "vessel",
+   "hint": "A horned Mason hull, glowing ember-red, comes straight at you.",
+   "icon": "00301fbc48b0e959.webp",
+   "silhouette": "bf10f5cd0def07a1.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_arywen",
+   "name": "Arywen",
+   "rarity": "rare",
+   "notes": "Arywen, Queen of Yllar.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in blue crystal flies among the line.",
+   "icon": "e38ce09318da3b26.webp",
+   "silhouette": "662afceb10b577c2.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_arnkanard",
+   "name": "Arnkanard",
+   "rarity": "rare",
+   "notes": "Arnkanard, Firstborn of the Crown.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in violet crystal flies among the line.",
+   "icon": "b07439039cfea65e.webp",
+   "silhouette": "360e8bf4d740f3de.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_arykory",
+   "name": "Arykory",
+   "rarity": "rare",
+   "notes": "Arykory, Scion of the Crown.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in blue crystal flies among the line.",
+   "icon": "1183730a4e42ccc2.webp",
+   "silhouette": "ac137eccd73ce63d.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_rianywen",
+   "name": "Rianywen",
+   "rarity": "rare",
+   "notes": "Rianywen, Youngest of the Crown.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in violet crystal flies among the line.",
+   "icon": "933a0935428239a2.webp",
+   "silhouette": "23510c6b44e20798.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_gwenna",
+   "name": "Gwenna",
+   "rarity": "rare",
+   "notes": "Gwenna, Wed to Arnkanard.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in blue crystal flies among the line.",
+   "icon": "a19b5469d16242c0.webp",
+   "silhouette": "5540e52a385d1e45.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_hadror",
+   "name": "Hadror",
+   "rarity": "rare",
+   "notes": "Hadror, Brother of the King.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in violet crystal flies among the line.",
+   "icon": "d5bb445757b61a8d.webp",
+   "silhouette": "35c10c0d72569dcb.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_nithina",
+   "name": "Nithina",
+   "rarity": "rare",
+   "notes": "Nithina, Of Hadror's Hearth.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in blue crystal flies among the line.",
+   "icon": "272ac749a545308f.webp",
+   "silhouette": "963c81f47f9691c3.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_haknor",
+   "name": "Haknor",
+   "rarity": "rare",
+   "notes": "Haknor, Child of Hadror.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in violet crystal flies among the line.",
+   "icon": "ff59918e4264fd02.webp",
+   "silhouette": "9396977469899f12.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "crystal_royal_niriana",
+   "name": "Niriana",
+   "rarity": "rare",
+   "notes": "Niriana, Child of Hadror.",
+   "category": "vessel",
+   "hint": "A Mason hull crowned in violet crystal flies among the line.",
+   "icon": "1f5b62f9f69ca184.webp",
+   "silhouette": "2b83cc79379948b2.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "wild_brown_bear_ship",
+   "name": "Wild Brown Bear",
+   "rarity": "common",
+   "notes": "A Wild bruiser.",
+   "category": "creature",
+   "hint": "A big, angry Wild return.",
+   "icon": "4849bfb91c579c1b.webp",
+   "silhouette": "8524335ca2bea980.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_black_bear_ship",
+   "name": "Wild Black Bear",
+   "rarity": "common",
+   "notes": "Smaller than the brown, faster, and just as rude.",
+   "category": "creature",
+   "hint": "A dark Wild return circles you.",
+   "icon": "7ccae325f6c8db24.webp",
+   "silhouette": "b6d6f2fa7b4b60c1.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_hummingbird_scout",
+   "name": "Wild Hummer Scout",
+   "rarity": "common",
+   "notes": "A blur on the scope.",
+   "category": "creature",
+   "hint": "A tiny, very fast Wild return.",
+   "icon": "f061e256bb74075b.webp",
+   "silhouette": "2ba938e2692ec69e.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_bee_drone",
+   "name": "Wild Bee Drone",
+   "rarity": "common",
+   "notes": "One sting is nothing.",
+   "category": "creature",
+   "hint": "A buzzing cloud of tiny Wild returns.",
+   "icon": "92ee2874dff2a5ec.webp",
+   "silhouette": "9d7c8d595d2a269f.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_firefly",
+   "name": "Wild Firefly",
+   "rarity": "common",
+   "notes": "A spark that blinks out of the dark and stings.",
+   "category": "creature",
+   "hint": "Tiny Wild returns that blink on and off.",
+   "icon": "57dbfc918931c101.webp",
+   "silhouette": "28fe56d9993e522a.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_warden",
+   "name": "Ent Warden",
+   "rarity": "uncommon",
+   "notes": "A walking tree on the Wild's siege line.",
+   "category": "creature",
+   "hint": "A slow, heavy Wild return, rooted like a tree.",
+   "icon": "f1dd5ec9f03f23bd.webp",
+   "silhouette": "27319afb7bf2d078.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_elder",
+   "name": "Elder Ent",
+   "rarity": "rare",
+   "notes": "An old Ent.",
+   "category": "creature",
+   "hint": "A huge, slow Wild return that does not move out of the way.",
+   "icon": "ea25429d4ffd854b.webp",
+   "silhouette": "4a91145a034f74a1.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_oakhallow",
+   "name": "Oakhallow",
+   "rarity": "epic",
+   "notes": "Speaker of the Council.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "dbff3821a15c9981.webp",
+   "silhouette": "2429386b48573362.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_redcrown",
+   "name": "Redcrown",
+   "rarity": "epic",
+   "notes": "The Siege-Root.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "eeb6d41c999b878e.webp",
+   "silhouette": "2f530d2db1ed760c.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_wyrmroot",
+   "name": "Wyrmroot",
+   "rarity": "epic",
+   "notes": "The Grappler.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "0b8eaecfe88db7e1.webp",
+   "silhouette": "bdbc4816c94713bb.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_blackthorn",
+   "name": "Blackthorn",
+   "rarity": "epic",
+   "notes": "The Thorn Volley.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "752f9c3860ae41ca.webp",
+   "silhouette": "191ef7d9f598af65.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_needlesong",
+   "name": "Needlesong",
+   "rarity": "epic",
+   "notes": "The Long Needle.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "4aa4609152a9199b.webp",
+   "silhouette": "ee7854afb429ae66.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_weeping_lyre",
+   "name": "Weeping Lyre",
+   "rarity": "epic",
+   "notes": "The Singer.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "44217c11efc1e599.webp",
+   "silhouette": "788e143039e75d32.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_silverbough",
+   "name": "Silverbough",
+   "rarity": "epic",
+   "notes": "The Many-in-One.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "8aa41a89ddc1168c.webp",
+   "silhouette": "6c5714ccf9ee9653.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_ashveil",
+   "name": "Ashveil",
+   "rarity": "epic",
+   "notes": "Who Remembers the Burning.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "3c51bca1332a3e26.webp",
+   "silhouette": "be189388f0090bcd.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_ivren",
+   "name": "Ivren",
+   "rarity": "epic",
+   "notes": "The Moss-Mother.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "6165f255fc512c2c.webp",
+   "silhouette": "8c1dadf6b225184f.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_rotheart",
+   "name": "Rotheart",
+   "rarity": "epic",
+   "notes": "The Grafted.",
+   "category": "creature",
+   "hint": "One of the ten Elders of the Ent Council.",
+   "icon": "c3b288a624817b8c.webp",
+   "silhouette": "3ae15b47bee505ad.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_grove_titan",
+   "name": "Grove Titan",
+   "rarity": "epic",
+   "notes": "Three or four Elders braided into one.",
+   "category": "creature",
+   "hint": "Elders whose roots have grown together.",
+   "icon": "837e4fa6bac3c7e5.webp",
+   "silhouette": "1d4c4dacaf03282b.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "wild_ent_elder_grove",
+   "name": "Elder Grove",
+   "rarity": "legendary",
+   "notes": "Five Elders or more, braided into a walking forest.",
+   "category": "creature",
+   "hint": "A whole grove moving as one.",
+   "icon": "161e1e828bf2d631.webp",
+   "silhouette": "666243dddd05d6e5.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "bulwark_elite",
+   "name": "Bulwark",
+   "rarity": "rare",
+   "notes": "An elite that is mostly shield.",
+   "category": "vessel",
+   "hint": "A return that eats every shot you put into it.",
+   "icon": "136d978707eefa3c.webp",
+   "silhouette": "0caef595135c05cf.webp",
+   "race": "elite"
+  },
+  {
+   "id": "razorwing_elite",
+   "name": "Razorwing",
+   "rarity": "rare",
+   "notes": "An elite that dives faster than you can turn.",
+   "category": "vessel",
+   "hint": "A blade-shaped return makes passes at high speed.",
+   "icon": "ed1bcac59fe6ccf2.webp",
+   "silhouette": "5e6856c7fea29f41.webp",
+   "race": "elite"
+  },
+  {
+   "id": "orbweaver_elite",
+   "name": "Orbweaver",
+   "rarity": "rare",
+   "notes": "An elite that strings the field with traps and waits for you.",
+   "category": "vessel",
+   "hint": "Something has been laying lines across this space.",
+   "icon": "5e0e38f66fcd66f9.webp",
+   "silhouette": "f74ff2a5a3859409.webp",
+   "race": "elite"
+  },
+  {
+   "key": "a7b06a642888d4c0",
+   "category": "vessel",
+   "hint": "A scream reaches you before the ship does.",
+   "icon": "71a565f261547614.webp",
+   "silhouette": "9ee6afa898ff8b9e.webp"
+  },
+  {
+   "key": "8986e6d2e7d49222",
+   "category": "vessel",
+   "hint": "Something fast crossed your bow and the space behind it is on fire.",
+   "icon": "9315a104d60001ee.webp",
+   "silhouette": "775ca1103d48efc0.webp"
+  },
+  {
+   "key": "1518bd406ecf10f6",
+   "category": "vessel",
+   "hint": "A violet thread from nowhere, pointing at you.",
+   "icon": "72c2c0ef516c26a4.webp",
+   "silhouette": "891cbe76bc0656b3.webp"
+  },
+  {
+   "key": "784f51a21fc1269b",
+   "category": "vessel",
+   "hint": "Your ship drifts toward a shape you cannot quite see.",
+   "icon": "bd746fa3ebf75b27.webp",
+   "silhouette": "0208454c1c5f52f8.webp"
+  },
+  {
+   "key": "57214d20074e64d4",
+   "category": "vessel",
+   "hint": "A green tether, and the raiders around it getting quicker.",
+   "icon": "49c6d4ff2c871f50.webp",
+   "silhouette": "695f42a429c26a6e.webp"
+  },
+  {
+   "key": "1c7119fd34a11f58",
+   "category": "vessel",
+   "hint": "A slow shape, burning at the seams, coming straight on.",
+   "icon": "19d16c4662e5256c.webp",
+   "silhouette": "1f0f3ef6ba0bde9c.webp"
+  },
+  {
+   "id": "siege_mecha",
+   "name": "Siege Mecha",
+   "rarity": "epic",
+   "category": "vessel",
+   "hint": "A red thread of light across the dark, and something very large at the far end of it, lying still.",
+   "icon": "fcb87702178ede76.webp",
+   "silhouette": "686aa3e301527374.webp",
+   "race": "evil_robots"
+  },
+  {
+   "key": "bb00f7dab73c9ab5",
+   "category": "vessel",
+   "hint": "A pale shimmer on the dark, a rock bursting into light, and under it a grey road that was not there an hour ago.",
+   "icon": "fa28b2b3e2eeaf41.webp",
+   "silhouette": "20e8e4cc2598db88.webp"
+  },
+  {
+   "key": "4e18631cf85279f5",
+   "category": "vessel",
+   "hint": "Four red pads in the canopy, and a turret turning to follow you across the sky.",
+   "icon": "3430af737a2fcb1b.webp",
+   "silhouette": "9b6e7e65fbbab456.webp"
+  },
+  {
+   "id": "sidewinder",
+   "name": "Sidewinder",
+   "rarity": "rare",
+   "category": "boss",
+   "hint": "A long, articulated threat coils at the edge of the plot.",
+   "icon": "8fd6f78f64fe931f.webp",
+   "silhouette": "d97c6315deb86689.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "bloom_queen",
+   "name": "Bloom Queen",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "A vast biological signature blooms and folds in on itself.",
+   "icon": "0524a74dc5453024.webp",
+   "silhouette": "6c49eec4ce2e8b7b.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "fungal_lord",
+   "name": "Fungal Lord",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "The whole substrate turns, very slowly, to face you.",
+   "icon": "ee56e9e72e9c57e9.webp",
+   "silhouette": "d2232dbebb4d0030.webp",
+   "race": "mycelari"
+  },
+  {
+   "id": "ursos",
+   "name": "Ursos",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "Something enormous and furious is waking up in the Den.",
+   "icon": "b54f58593351b7ee.webp",
+   "silhouette": "f9e6abfff4f86168.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "ent_lord",
+   "name": "EntLord",
+   "rarity": "legendary",
+   "category": "boss",
+   "hint": "The Ents speak of a lord on their own world.",
+   "icon": "058ea0be614b0976.webp",
+   "silhouette": "2cd8375bb0c90d39.webp",
+   "race": "wild_clans"
+  },
+  {
+   "id": "arkanvil_king",
+   "name": "Arkanvil King",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "A heavy carrier cycles an enormous charge.",
+   "icon": "d307fdfa68d503f3.webp",
+   "silhouette": "c5f3df0f2e864a46.webp",
+   "race": "crystal_consortium"
+  },
+  {
+   "id": "mega_mecha_scout",
+   "name": "Mega Mecha Scout",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "A scout return that is far, far too large.",
+   "icon": "deb0785bc7dc6d26.webp",
+   "silhouette": "e9ebc25230244a6c.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "robo_b",
+   "name": "Robo B",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "A humanoid frame with a reactor on its back hums at the edge of the plot.",
+   "icon": "7fd2ff4f436b1410.webp",
+   "silhouette": "d2796deaddcc99d9.webp",
+   "race": "evil_robots"
+  },
+  {
+   "key": "81fe3c437edc8dca",
+   "category": "boss",
+   "hint": "A cathedral of a ship between two crescent moons. Green lights turn in a spiral around it.",
+   "icon": "8c401d40947e7ad7.webp",
+   "silhouette": "5ecc8c4b3533ae81.webp"
+  },
+  {
+   "id": "illandra",
+   "name": "Illandra",
+   "rarity": "legendary",
+   "notes": "The Nova Elves' eternal queen.",
+   "category": "boss",
+   "hint": "A ship the length of a station, tethered to its sun by violet light.",
+   "icon": "b4767350cb32f6f2.webp",
+   "silhouette": "1d6d02a3befd06dd.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "alpha_robot",
+   "name": "Alpha Robot",
+   "rarity": "epic",
+   "category": "boss",
+   "hint": "A humanoid frame turns its head to follow you.",
+   "icon": "3e5fb4c454709dd8.webp",
+   "silhouette": "85bac8cae2a4b5f4.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "null_architect",
+   "name": "Null Architect",
+   "rarity": "legendary",
+   "category": "boss",
+   "hint": "Six pins orbit a tesseract at the edge of the plot, and the space between them is wrong.",
+   "icon": "9ab426c02ae446b2.webp",
+   "silhouette": "535ebab7727b658f.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "siege_colossus",
+   "name": "Siege Colossus",
+   "rarity": "legendary",
+   "category": "boss",
+   "hint": "A coiled shell the size of a moon's shadow, and one eye in it, watching.",
+   "icon": "d0398f6952e8e8f8.webp",
+   "silhouette": "30f1f4e00d7f1014.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "crush",
+   "name": "Crush",
+   "rarity": "legendary",
+   "category": "boss",
+   "hint": "Two enormous hands, opening, and red eyes behind them.",
+   "icon": "821da88f7c147b2a.webp",
+   "silhouette": "680dabe6ccdf6c5a.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "voltrex",
+   "name": "Voltrex",
+   "rarity": "legendary",
+   "notes": "The Rogue AI: the mind the Megabot threw away.",
+   "category": "boss",
+   "hint": "A face the size of a station, made of lightning, and it has seen you.",
+   "icon": "8adfb16cbcf56e5c.webp",
+   "silhouette": "194b06ad3841298d.webp",
+   "race": "rogue_ai_network"
+  },
+  {
+   "id": "psychic_priest",
+   "name": "Psychic Priest",
+   "rarity": "rare",
+   "notes": "One of the engineers who built Voltrex and the Megabot, eighty years dead and still on shift.",
+   "category": "creature",
+   "hint": "A cowl of plate with two lights in it and nothing else, hands held up.",
+   "icon": "977873c5e20db5df.webp",
+   "silhouette": "83a2ba7cafa2ba01.webp",
+   "race": "rogue_ai_network"
+  },
+  {
+   "id": "wisp_worker",
+   "name": "Wisp Worker",
+   "rarity": "uncommon",
+   "notes": "Ball lightning in a metal collar.",
+   "category": "worker",
+   "hint": "A spark that flies with purpose.",
+   "icon": "c5eeac65aa0295dc.webp",
+   "silhouette": "56ed14ce8e384eb5.webp",
+   "race": "rogue_ai_network"
+  },
+  {
+   "id": "nova_crownhold",
+   "name": "Crownhold",
+   "rarity": "epic",
+   "notes": "Illandra's seat: a ship the length of a station that sails to the stars and drinks them.",
+   "category": "vessel",
+   "hint": "A pearl spear of a ship, tethered to its sun by violet light.",
+   "icon": "b5adc0d1e9e24cdd.webp",
+   "silhouette": "4e0a0abed54e48aa.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "nova_speeder",
+   "name": "Sun Runner",
+   "rarity": "uncommon",
+   "notes": "A Nova Elf speeder with a habit.",
+   "category": "vessel",
+   "hint": "A pearl needle that burns brighter the closer it flies to a star.",
+   "icon": "edb85fabc4455ac2.webp",
+   "silhouette": "28c6a060e0751b33.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "nova_priest",
+   "name": "Light Priest",
+   "rarity": "uncommon",
+   "notes": "Kindles light from the Crownhold's plasma and rations it to the Sun Runners and the wizards.",
+   "category": "vessel",
+   "hint": "A small chapel-skiff with a lantern hung under a halo.",
+   "icon": "8a1da74af41a8396.webp",
+   "silhouette": "3e79c510b3311631.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "nova_wizard",
+   "name": "Arcane Wizard",
+   "rarity": "uncommon",
+   "notes": "Two schools: the Plasma Weaver mends, the Flare Evoker burns.",
+   "category": "vessel",
+   "hint": "A pearl dart inside a turning ring of runes.",
+   "icon": "83ee87fe92facb9c.webp",
+   "silhouette": "0d60db5a4f1687cc.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "nova_lancer",
+   "name": "Lancer",
+   "rarity": "common",
+   "notes": "The Nova Elves' line soldier.",
+   "category": "vessel",
+   "hint": "A narrow pearl skiff with a violet spike for a prow.",
+   "icon": "a36b563ad2b3c93b.webp",
+   "silhouette": "13f4fe8a2b280115.webp",
+   "race": "nova_cult"
+  },
+  {
+   "id": "xj9",
+   "name": "XJ9",
+   "rarity": "legendary",
+   "category": "boss",
+   "hint": "One molten eye above a blade two thirds the height of the thing holding it.",
+   "icon": "0eb76169f8ce618e.webp",
+   "silhouette": "67c83f18806c6293.webp",
+   "race": "evil_robots"
+  },
+  {
+   "id": "space_jesus",
+   "name": "Space Jesus",
+   "rarity": "legendary",
+   "notes": "The Terrans' saviour, in a hull built for miracles.",
+   "category": "boss",
+   "hint": "A Terran signal on every band at once, and all of it is a hymn.",
+   "icon": "3d5ac56efd0961d8.webp",
+   "silhouette": "736d0cdfe4c82399.webp",
+   "race": "terran"
+  },
+  {
+   "id": "megabot",
+   "name": "Megabot",
+   "rarity": "legendary",
+   "category": "boss",
+   "hint": "A world-ending silhouette occludes the field behind it.",
+   "icon": "fa7d9e44d9483c44.webp",
+   "silhouette": "840f563b721ade00.webp",
+   "race": "evil_robots"
+  }
+ ]
+}

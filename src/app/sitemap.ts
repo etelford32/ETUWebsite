@@ -13,6 +13,7 @@ import { getAllZones } from '@/data/zones'
 const STATIC_ROUTES = [
   '/',
   '/audio',
+  '/bestiary',
   '/bosses',
   '/careers',
   '/cyl',
