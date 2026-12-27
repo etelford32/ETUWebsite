@@ -441,8 +441,9 @@ grouped by fingerprint, and the survey totals per build. Migration:
 ## 11. Bestiary — `POST /api/game/bestiary`, `GET /api/game/bestiary`
 
 BESTIARY-01. Stores the signed-in player's bestiary on their account, and the
-website shows it at **/bestiary**. Status: the website side is built; the game
-does not send its record yet.
+website shows it at **/bestiary**. Status: both sides are built. The game sends
+its record from the build that carries BESTSYNC-01, and does not read it back
+yet.
 
 ```
 POST /api/game/bestiary
