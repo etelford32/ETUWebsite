@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-const EFFECTIVE_DATE = "October 11, 2026";
+const EFFECTIVE_DATE = "December 6, 2026";
 
 const sections = [
   {
@@ -151,11 +151,11 @@ const sections = [
     content: [
       {
         subtitle: "Third-Party Storefronts",
-        text: "Purchases of the game made through third-party platforms such as Steam are governed by that platform's terms, including its refund policy.",
+        text: "Purchases of the game are made through Steam and governed by Steam's terms. Refunds are handled by Valve under the Steam refund policy; we do not issue refunds or payments directly. Playing the game is also governed by our End User License Agreement (EULA).",
       },
       {
         subtitle: "Virtual Items",
-        text: "Any in-game currency, items, ranks, or unlocks have no real-world monetary value, cannot be exchanged for cash, and are licensed to you rather than sold. We may modify or remove them as part of game development.",
+        text: "Any in-game currency, items, ranks, or unlocks have no real-world monetary value, cannot be exchanged for cash, are never awarded as prizes of real-world value, and are licensed to you rather than sold. We may modify or remove them as part of game development.",
       },
     ],
   },
@@ -208,7 +208,7 @@ const sections = [
     content: [
       {
         subtitle: "Limits",
-        text: "To the maximum extent permitted by law, Telford Projects LLC and its team will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, profits, or goodwill, arising from your use of the Services. Our total liability for any claim will not exceed the greater of the amount you paid us in the 12 months before the claim or US $20.",
+        text: "To the maximum extent permitted by law, Telford Projects LLC and its team will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, profits, or goodwill, arising from your use of the Services. Our total liability for any claim will not exceed the amount you paid us in the 12 months before the claim. If you paid us nothing, our total liability is zero.",
       },
       {
         subtitle: "Where Limits Don't Apply",

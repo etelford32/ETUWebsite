@@ -93,6 +93,9 @@ export default function Footer() {
           </nav>
           <nav className="space-y-2">
             <h4 className="font-semibold text-slate-200">Legal</h4>
+            <Link className="block hover:text-cyan-400 transition-colors" href="/eula">
+              EULA
+            </Link>
             <Link className="block hover:text-cyan-400 transition-colors" href="/privacy">
               Privacy Policy
             </Link>
