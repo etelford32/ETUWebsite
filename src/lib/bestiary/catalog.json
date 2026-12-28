@@ -2,7 +2,7 @@
  "_generated": "by scripts/export-bestiary.py from the game; do not edit by hand",
  "source": {
   "repository": "etelford32/ETU",
-  "commit": "752987061f60b06f3487942f3ea715488002e5fc"
+  "commit": "e07301ed6e7273cd96edce6ef70febe3d44ca3e5"
  },
  "schema_version": 6,
  "categories": [
@@ -1257,8 +1257,8 @@
    "notes": "Long rifle, patient trigger finger.",
    "category": "vessel",
    "hint": "Something sturdy is holding very still at long range.",
-   "icon": "31465968b856d0a5.webp",
-   "silhouette": "140b3eb2c799be17.webp",
+   "icon": "f19f5adb6be64612.webp",
+   "silhouette": "a20aa36732acab10.webp",
    "race": "crystal_consortium"
   },
   {
@@ -1735,6 +1735,13 @@
    "silhouette": "9b6e7e65fbbab456.webp"
   },
   {
+   "key": "55f99b2e1d9677a0",
+   "category": "vessel",
+   "hint": "A trail of small red mushrooms across a dead moon, and something with too many legs at the end of it.",
+   "icon": "b748e9b86d9565d4.webp",
+   "silhouette": "d471cb3971ab83c9.webp"
+  },
+  {
    "id": "sidewinder",
    "name": "Sidewinder",
    "rarity": "rare",
@@ -1760,8 +1767,8 @@
    "rarity": "epic",
    "category": "boss",
    "hint": "The whole substrate turns, very slowly, to face you.",
-   "icon": "ee56e9e72e9c57e9.webp",
-   "silhouette": "d2232dbebb4d0030.webp",
+   "icon": "2b1b9716c2ce3856.webp",
+   "silhouette": "1e6626735c2cb829.webp",
    "race": "mycelari"
   },
   {

@@ -442,8 +442,8 @@ grouped by fingerprint, and the survey totals per build. Migration:
 
 BESTIARY-01. Stores the signed-in player's bestiary on their account, and the
 website shows it at **/bestiary**. Status: both sides are built. The game sends
-its record from the build that carries BESTSYNC-01, and does not read it back
-yet.
+its record from the build that carries BESTSYNC-01, and also takes back what
+the account has more of from the one that carries BESTSYNC-02.
 
 ```
 POST /api/game/bestiary
@@ -473,7 +473,9 @@ Authorization: Bearer <access_token>
 
 Send the whole record: after signing in, and after a run in which it changed.
 There is no diff to work out and no order to keep. The server merges what
-arrives into what it has:
+arrives into what it has, and the game merges what `GET` returns into its save
+by the same rules (`etu.memory.bestiary_merge`), so a change to them belongs in
+both:
 
 | Field | Merge |
 |---|---|
@@ -483,7 +485,8 @@ arrives into what it has:
 | `last_*` | the later |
 | `facts`, `name`, `category` | from the more recent scan |
 
-So an old save, a second computer or a resend can only add to the record.
+So an old save, a second computer or a resend can only add to the record, and
+a new save folder gets the account's record back at the next sign-in.
 
 | Rule | |
 |---|---|
@@ -493,9 +496,9 @@ So an old save, a second computer or a resend can only add to the record.
 | Times | Unix seconds; one before 2020 or more than a day ahead is stored as unknown |
 | Bad rows | skipped, the rest is stored. So is a row whose id is over 96 characters |
 
-`GET` returns the stored record in the same shape, which
-`BestiaryProgress` loads as it is, so a fresh install can start from the
-account's:
+`GET` returns the stored record in the same shape. A complete bestiary is about
+0.4 MB. Load it one entry at a time: `BestiaryProgress` adds up the counts of
+two ids that have become one entry.
 
 ```json
 { "ok": true, "discovered": 13, "total": 177, "synced_at": "…", "bestiary": { "schema_version": 6, "scanned": { … } } }
