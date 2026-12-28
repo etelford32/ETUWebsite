@@ -68,6 +68,7 @@ WITHHELD = {
     "bb00f7dab73c9ab5",
     "4e18631cf85279f5",
     "81fe3c437edc8dca",
+    "55f99b2e1d9677a0",
 }
 
 # Scenery: nothing here to give away about a fight.
